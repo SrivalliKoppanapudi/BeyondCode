@@ -1,17 +1,17 @@
 # BeyondCode Architecture
 
-Status: proposed implementation baseline, 2026-12-07. PRD.md and USER_FLOWS.md remain authoritative. No application implementation authorized yet.
+Status: engineering consistency review updated 2026-12-08. PRD v1.1 and USER_FLOWS.md remain authoritative. R12–R15 are finalized requirements; implementation choices below remain proposed. No application implementation authorized yet.
 
 ## Repository and release scope
 
-Initial repository contains Git metadata and two untracked source documents only. No code, dependencies, tests, deployment configuration or existing AGENTS.md. Both source documents were read completely and remain unchanged.
+At the initial review the repository contained Git metadata and two untracked source documents only, with no code, dependencies, tests, deployment configuration or AGENTS.md. Both source documents were read completely. They are now updated under explicit user authorization for finalized R12–R15 requirements; prior functionality is preserved.
 
-R01–R08 are the release gate. Weekly journal summaries are P0 even though cross-domain weekly review is P1. Career goals/resources, weekly review and simulated demo time remain P1. An isolated manually prepared sample account can demonstrate P0 without a simulation engine.
+R01–R08 and R12–R15 are the release gate. Weekly journal summaries remain P0; cross-domain weekly review is P1. Resource retrieval is now P0 independently of P1 career goals/milestones. P1 weekly review and simulated demo time remain preserved backlog. An isolated manually prepared sample account can demonstrate P0 without a simulation engine.
 
 ## Requirements review
 
 | Gap or tension | Risk | Proposed resolution / decision |
-|---|---|---|
+|--- | --- | ---|
 | F02 uses wake time, absent from R01 | Cannot resolve after waking | Optional wake time in preferences; otherwise ask for explicit time. Confirm UX. |
 | Almond example assumes recurrence from ambiguous wording | Unwanted recurring alerts | Ask one-off versus daily unless explicit; preview both actions before saving. |
 | Linked reminders lack dependency semantics | Overbuilt workflow engine | Proposed P0 link: shared routine group, two configured daily times; no event dependency engine. Confirm. |
@@ -31,11 +31,11 @@ These are proposed defaults, not additions silently treated as approved requirem
 
 ## Modular monolith
 
-One repository, one Python backend codebase, one PostgreSQL database and one React frontend. API and reminder worker are two entry points sharing domain services; they are not separate microservices. No Redis, broker, vector store or orchestration server.
+One repository, one Python backend codebase, one PostgreSQL database with mandatory pgvector, and one React frontend. API and worker are two entry points sharing domain services; they are not separate microservices. Worker handles reminder dispatch and durable embedding jobs in bounded separate loops so embedding work cannot starve reminders. No Redis, broker, separate vector database or orchestration server.
 
 Browser React/TypeScript/Vite/Tailwind -> authenticated HTTPS FastAPI -> services -> SQLAlchemy -> PostgreSQL. Supabase Auth owns login. LangGraph calls domain tools; model adapter initially targets Groq subject to quota. Worker uses the same reminder services and a Telegram adapter.
 
-Proposed layout: frontend/src/{app,features,components,lib}; backend/app/{api,core,db,modules,ai,integrations}; modules/{profiles,habits,journal,planning,reminders}; backend/app/worker.py; backend/migrations; backend/tests/{unit,integration}; e2e. Create only when implementation is approved.
+Proposed layout: frontend/src/{app,features,components,lib}; backend/app/{api,core,db,modules,ai,integrations}; modules/{profiles,habits,journal,planning,reminders,retrieval,memory,resources}; backend/app/worker.py; backend/migrations; backend/tests/{unit,integration,evals}; e2e. Retrieval owns embedding/chunk/ranking code reused by journal, memory and resources. Observability is shared core infrastructure, not a service. Create only when implementation is approved.
 
 Routers own transport/auth validation; domain services enforce policy and own transactions; repositories require owner context. A module needs schemas, service and repository only when useful. Cross-domain approval uses one SQLAlchemy session/transaction. AI never writes SQL. Inject a clock into time-sensitive services.
 
@@ -71,6 +71,54 @@ Supabase RLS reference: https://supabase.com/docs/guides/database/postgres/row-l
 
 ## Implementation order and verification
 
-After approval: validate free deployment feasibility; build Auth/schema/owner isolation/onboarding/Today; add routines/habits/durable Telegram worker; add journal and bounded AI tools; add atomic adaptive approval; add personal mode/accessibility; run P0 journey. Only then consider P1 and demo simulation.
+Follow the revised 20-day plan in PRD.md: days 1–3 feasibility/Auth/CI/telemetry; 4–6 schema/isolation/Today/journal/embedding jobs; 7–9 routines/habits/worker/Telegram; 10–12 semantic search/memory/resources/evaluations; 13–15 assistant/summary/adaptive approval; 16–17 personal mode/UI/operational checks; 18–20 deployment/regression/demo. Each phase includes failing test -> minimum implementation -> refactor -> checks and redacted telemetry. Every feature needs corresponding tests. No application implementation until approval.
 
-Use Pytest domain tests and real-Postgres integration tests for RLS, locks and transactions; small Playwright P0 journey; mocked external calls in CI. Cover cross-user reads/writes/links, JWT rejection, pooled context reset, concurrent claims/approval, post-send crash, DST/quiet hours/timezone edits, hydration undo, AI failure and unsupported summary facts. No installation or application tests performed during this documentation task.
+Use TESTING_STRATEGY.md for Pytest/HTTPX, Vitest/React Testing Library, Playwright, mocked LLM tests, RAG evaluations and GitHub Actions. Real PostgreSQL+pgvector tests verify RLS, vectors, locks and transactions. At least 80% meaningful line and branch coverage for each backend/frontend application suite is a release gate. No installation or application tests performed during this documentation task.
+
+## Mandatory bounded retrieval and persistent memory
+
+PostgreSQL + pgvector is the only vector store. Enable extension through Alembic; store vector(384) chunks beside versioned source FKs. Proposed embedding model: pinned sentence-transformers/all-MiniLM-L6-v2, normalized 384-dimensional output, local CPU inference with tokenizer-aware chunks up to 200 tokens and 20-token overlap. Model card: https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2 . Model choice is an implementation default; benchmark relevance, memory and cold-start time before commitment. English-first embedding quality is a risk, not a language-support promise. Groq generation does not establish embedding availability; no assumed free embeddings API.
+
+Write note/memory/resource source and pending embedding job in one transaction. Generate outside transactions; publish chunks atomically only if source version still matches. Deleted/edited/revoked sources are excluded immediately, even if jobs retry. Exact cosine search over owner-filtered active rows is sufficient for MVP and avoids approximate-index recall issues. pgvector is mandatory even without an HNSW index; introduce ANN only after measured need and isolation/recall tests. Extension reference: https://supabase.com/docs/guides/database/extensions/pgvector .
+
+Private journal and memory retrieval always filters current owner, consent, model revision and source version before ranking; recheck owner/source at hydration. Resource catalog is a separate non-personal read-only dataset maintained by the developer, not an unrestricted shared private index. Queries are user-authenticated; memory/journal never enter another user's retrieval. Curated public resources can be shared explicitly without exposing query history. No web ingestion, uploads, broad RAG platform or separate vector service.
+
+Persistent memory means explicit confirmed statements users can inspect/edit/forget, not all chat history or automatic personality inference. Structured preferences and current instructions take precedence; memory is context, never authority to act. Settings can disable retrieval and purge derived data. Search can return matches without generation; RAG answers use bounded sources and citations and abstain with no match. Daily/weekly summaries still read the complete selected date range, not an incomplete semantic top-k.
+
+## Observability and expanded feasibility risks
+
+OBSERVABILITY.md specifies structured logs, LangSmith graph/model traces, Sentry errors, uptime/readiness probes, database/worker checks and latency/token counters. Integrations are required deliverables; external export is disabled on privacy failure, unavailable free quota or missing credentials. Local redacted signals continue. No self-hosted monitoring stack. UI_DESIGN.md guides Figma and implementation. ERD.md is the schema companion, not an independent schema authority.
+
+| Risk or contradiction | Decision / checkpoint |
+|--- | ---|
+| Earlier docs excluded pgvector/RAG and career resources from P0 | Superseded explicitly by R12–R14; only goals/milestones remain P1. Existing P0 preserved. |
+| More P0, TDD and telemetry with unchanged hours | Target upper 40h; high risk even there, unlikely at 20h. Day 3 feasibility, day 9 durable-delivery and day 15 approval/RAG checkpoints. If missed, report incomplete acceptance and request scope/time decision; never silently drop requirements. |
+| CPU model plus API/worker may exceed free RAM/cold-start limits | Benchmark pinned lightweight model/runtime, bounded batches and one model instance per execution role. No GPU/paid inference assumption. Local-only embeddings would leave deployed R12 incomplete. |
+| Embeddings and snapshots increase free DB usage | Exact search, small catalog, bounded chunks and retention; monitor table/index sizes and queue age. Vectors are personal data too. |
+| Free telemetry quotas or commercial-use eligibility may change | Verify actual LangSmith/Sentry/uptime/Actions terms and hard limits before enabling; no auto-upgrade. Report gaps rather than assume unlimited service. |
+| Memory/tracing expands confidentiality exposure | Explicit consent, metadata-only export, deletion propagation, source provenance and redaction tests; no confidential content exported through telemetry. |
+| Free sleeping backend/cron cannot guarantee notification timing | Prior unresolved hosting limitation remains; uptime probes must not be a keep-alive workaround. |
+
+No P1 functionality is removed by this plan; time previously earmarked for optional work is reassigned to new mandatory P0. Coverage percentage alone does not establish quality; critical acceptance/security scenarios must pass regardless of coverage.
+
+## Engineering standards and consistency audit — 2026-12-08
+
+DIAGRAMS.md provides nine system/application/agent/RAG/auth/reminder/planning/CI/deployment views. CICD.md defines trusted GitHub Actions validation/release, solo self-review, secrets and rollback. CODE_QUALITY.md defines Ruff/mypy/Pytest/pytest-cov, ESLint/Prettier/TypeScript/Vitest/RTL/Playwright, security scans and pre-commit. SonarQube Cloud/CodeQL are optional only with verified zero-cost eligibility. No separate quality server or deployment infrastructure is introduced.
+
+Keep the existing day allocations: minimal CI/tooling in days 1–3, feature tests/scans/types/structured telemetry in every slice, trusted deployment/recovery checks in days 18–20. No implementation or dependency installation occurs now. Coverage requires independent >=80% line and branch measures per backend/frontend, not a single combined coverage number. Required validation failures or unavailable scans block release. Deployment is a later authorized action on an exact validated SHA, never a PR side effect.
+
+| Inconsistency found | Resolution / status |
+|---|---|
+| Table separator rows contained “or” instead of column pipes | Repair malformed separators and check table column counts across docs; previous whitespace/link checks did not catch this. |
+| ERD permits Auth user without profile but schema prose claimed unconditional 1:1 | Align prose to zero-or-one until onboarding; each profile has one Auth identity. |
+| Generic ownership wording implied profiles.user_id | Identity row uses profiles.id; all personal child tables carry user_id; public catalog/operational rows are explicit exceptions. |
+| Plan source-version evidence was required but storage unspecified | Add explicit plan_revisions.context_refs to database/ERD; actions reuse base_versions. |
+| Account purge could delete profile before retrying Auth deletion | Keep deleting profile tombstone through child purge/Auth cleanup; deny normal operations while deleting. |
+| Five notification attempts had only three specified waits | Specify four proposed waits 30s/2m/10m/30m for five total attempts; policy still bounded by expiry. |
+| Approval prose could imply every daily move rewrites recurrence | Today's occurrence-only moves update occurrence version/due_at; definition generation changes only for explicit recurrence edits. |
+| Test CI section had no release trust/rollback design | Separate credential-free validation from explicitly authorized trusted deployment in CICD.md. |
+| Some tooling/security eligibility assumed by generic “free” language | Use mandatory free CLIs; verify platform entitlement; optional hosted analysis is not required. |
+
+Unresolved release blockers: actual free API/worker/encoder hosting; Supabase pgvector/custom role/pooling and database capacity; reliable restart-independent worker execution; Groq/Auth/telemetry quotas; repository visibility/Actions allowance/branch and environment gate availability; free backup storage and tested restore approach. No deployed R04/R12 acceptance is claimed until execution is demonstrated. API readiness alone cannot validate worker delivery or embedding quality. If no eligible hard zero-spend telemetry boundary exists, export stays off and that monitoring gap remains disclosed.
+
+Open product/implementation decisions remain: sign-in method; wake/linked-routine semantics; quiet-hour/urgency defaults; expiry/DST policy; pinned runtime/library/encoder revisions; relevance calibration; actual hackathon submission date/start-day anchor and rules/name availability. The duration remains 20 days, not an invented calendar deadline. These decisions are recorded, not silently finalized by diagrams. Expanded P0 remains high risk within 20–40h; missing gates require an explicit scope/time decision, not paid fallback, requirement removal or CI bypass.

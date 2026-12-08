@@ -1,5 +1,5 @@
 # BeyondCode — User Flows
-Version 1.0 | Companion to PRD.md
+Version 1.1 | Companion to PRD.md | Mandatory retrieval flows added 2026-12-07
 
 ## Navigation
 Today (default) | Assistant | Routines | Journal | Growth (P1) | Settings. Work/personal mode toggle in header. Mobile bottom navigation may combine secondary pages under More.
@@ -8,7 +8,7 @@ Today (default) | Assistant | Routines | Journal | Growth (P1) | Settings. Work/
 Entry: new user. Sign in → timezone (detected, editable) → working hours/days and bedtime → optional interests/habits → notification consent and Telegram linking (skippable) → preview daily plan → Today. Empty preferences use no invented health targets. Returning users bypass onboarding. Failed authentication shows retry; denied notifications leave in-app reminders available.
 
 ## F02 — Natural-language reminder
-Assistant → “Remind me to soak almonds at 10 PM and eat them after waking” → parse two recurring reminders → resolve wake time from profile or ask → show preview → confirm → persist definitions and occurrences → show upcoming reminders. Invalid/ambiguous time asks clarification. Failed save shows error, not success. Edit/cancel from Routines.
+Assistant → “Remind me to soak almonds at 10 PM and eat them after waking” → parse two linked reminder candidates → clarify daily versus one-off if recurrence is not explicit → resolve wake time from profile or ask → show preview → confirm → persist definitions and occurrences → show upcoming reminders. Invalid/ambiguous time asks clarification. Failed save shows error, not success. Edit/cancel from Routines. The daily example remains supported after confirmation; linking semantics remain the proposed simple group described in ARCHITECTURE.md.
 
 ## F03 — Reminder delivery
 Worker claims due occurrence → checks active state, completion and quiet hours → sends Telegram message → records attempt → user opens app or uses supported action → complete/snooze/dismiss → persist result → update dashboard. Quiet hours defer optional reminders; expired reminders may be skipped. Retry transient failures with backoff; deduplicate occurrence claims; disclose that delivery can still duplicate after provider/network failures.
@@ -36,17 +36,32 @@ Settings → edit timezone, hours, interests, notification channel, quiet hours 
 
 ## Screen inventory
 | Screen | Main elements |
-|---|---|
+|--- | ---|
 | Sign in/onboarding | Auth, essential preferences, skip optional steps |
 | Today | Timeline, next reminder, quick habit log, mode toggle, plan proposal |
 | Assistant | Chat, action previews, confirmations, error states |
 | Routines | Habits, recurring/one-off reminders, edit/snooze/cancel |
 | Journal | Notes, date filter, summary preview/copy |
+| Journal search (P0) | Semantic query, date filter, source-linked matches, indexing/unavailable states |
+| Settings / AI memory (P0) | Consent, enable/disable, confirmed memory list, edit/forget/purge |
+| Assistant / Resources (P0) | Curated semantic resource lookup, verified links, no-match state |
 | Growth (P1) | Goal, milestones, curated resource |
 | Settings | Profile, timezone, quiet hours, notification consent, privacy |
 
 ## Demo scenario
-Use isolated demo data: onboard → create linked almond reminders → log water → log work → report overtime → compare plan revisions and approve → generate timesheet → clock out → personal suggestion. Simulated time must not alter real schedules or send actual notifications.
+Use isolated demo data: onboard → create linked almond reminders → log water → log work → report overtime → compare plan revisions and approve → generate factual work summary (timesheet-style hours only if explicitly logged) → clock out → personal suggestion. Simulated time must not alter real schedules or send actual notifications.
 
 ## Cross-cutting acceptance checks
 Mobile/desktop usability; no cross-user data access; no duplicate database occurrence; restart persistence; invalid input handled; AI failures recoverable; confirmation before bulk plan changes; no invented journal facts; timezone and quiet-hour correctness.
+
+## F11 — Semantic journal search (P0, R12)
+Journal -> enter query and optional date filter -> generate query embedding -> owner-scoped pgvector search -> show ranked excerpts with note date/source -> open/edit source. Saved notes show indexing pending/ready/failed. Edit immediately invalidates old chunks; delete removes source and vectors. If indexing/model unavailable, explain and allow ordinary date browsing; never claim date browsing satisfies semantic search acceptance. No-match returns an empty state, not fabricated notes. Generation over retrieved notes requires existing external-AI disclosure/consent.
+
+## F12 — Persistent AI memory (P0, R13)
+Assistant “remember that I prefer short evening study sessions” -> display explicit memory preview -> confirm -> persist versioned memory and embedding job -> available after restart. Settings -> AI memory -> inspect/edit/forget, disable retrieval or purge. Do not auto-save journal content or inferred health facts. Forgotten/disabled/stale memory cannot appear in retrieval or pending actions. A memory can influence a recommendation but never override current preferences, fixed events or action approval. Revalidate source versions/consent at proposal approval.
+
+## F13 — Curated resource retrieval (P0, R14)
+Assistant Resources panel -> request a topic -> embed query -> rank active verified free catalog entries -> show a bounded list of title, short description and stored URL -> open link. No match says no match; no invented links. Catalog retrieval is available without a career goal. F08 goals/milestones remain P1 and will reuse this service.
+
+## Additional acceptance checks
+Every feature has test-first behavioral/error/isolation coverage; backend/frontend meaningful coverage at least 80% per TESTING_STRATEGY.md. Retrieval cannot leak another user's notes, memories, excerpts, counts or IDs. Delete/edit/consent revocation excludes stale embeddings and proposal context. Free telemetry redaction and quota failure must not block user flows. Privacy settings distinguish external generation consent, local indexing, memory retrieval and optional telemetry export; no consent is inferred from sign-in.
