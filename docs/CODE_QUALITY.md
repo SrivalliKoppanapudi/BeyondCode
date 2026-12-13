@@ -1,5 +1,7 @@
 # Code Quality and Secure Engineering
 
+Frontend prototype update (2026-12-10): frontend tooling is now configured under explicit user authorization, with exact dependencies and a lockfile. See [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) for implemented checks, scope and the compatible ESLint 9/accessibility-plugin maintenance limitation. Backend/security/release obligations below remain required and are not waived by UI coverage.
+
 Planned standards reviewed 2026-12-08. All required tools run locally or in eligible free GitHub Actions; no paid service or installation is authorized by this document. Add configuration only after implementation approval. Use one pinned compatible Python/Node toolchain and committed lockfiles; exact versions are an implementation checkpoint, not guessed here. Preserve P0 scope, mandatory pgvector and 20-day deadline.
 
 ## Required tool ownership
@@ -52,7 +54,7 @@ Dependabot proposes a small weekly set (suggest max three open update PRs) for c
 
 ## Local hooks and CI responsibilities
 
-Future pre-commit configuration pins hook revisions and runs Ruff format/lint, Prettier, quick frontend lint where practical, whitespace/merge-conflict checks and Gitleaks on staged changes. mypy/TypeScript/focused tests run before PR; full database/browser/model suites run in CI. Do not force a full browser/model download on every local commit. Hooks can be bypassed, so CI repeats required checks and remains authoritative. No hook installation in this documentation task and no assumed cloud pre-commit service.
+The configured local pre-commit hooks use lockfile-pinned frontend tools and require Gitleaks 8.30.1; they check formatting, frontend lint, staged whitespace/conflict markers and staged secrets. See [FRONTEND_CI_GUIDE.md](FRONTEND_CI_GUIDE.md). Backend Ruff hooks remain future work. TypeScript/focused tests run before PR; full database/browser/model suites run in CI when implemented. Do not force a full browser/model download on every local commit. Hooks can be bypassed, so CI repeats required checks and remains authoritative.
 
 Suggested command contracts after tooling setup, not commands executed here: Ruff check/format --check; mypy backend/app with strict project configuration; Pytest with branch coverage and JSON/XML reports; ESLint; Prettier --check; TypeScript --noEmit; Vitest run --coverage; Playwright test; Bandit; redacted Gitleaks CLI scan; pip-audit on locked graph; npm audit. Exact paths/scripts/options must match pinned versions and be shared by local/CI configuration. Do not paste current-version commands into workflows without verification.
 

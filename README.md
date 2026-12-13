@@ -24,4 +24,28 @@ The planned responsive web app combines professional work mode with a calm perso
 - [Agent instructions](AGENTS.md): scope, coding, security and testing rules.
 - [Codex log](CODEX_LOG.md): collaboration history and actual verification.
 
-Status: design documentation only. No application, setup commands, dependencies, CI workflow or deployment yet; coverage has not been measured. Stack: React/TypeScript, FastAPI, PostgreSQL + pgvector/Supabase Auth, LangGraph and Telegram. Implementation awaits approval. The revised 20-day plan is in the PRD; architecture records scope changes, remaining time-policy decisions and free-tier risks.
+Status: an interactive frontend prototype is implemented in [frontend](frontend/package.json), under limited frontend authorization. All ten requested screens use sample data. Backend, real authentication, semantic retrieval, durable scheduling and external services remain unimplemented. Production requirements and priorities are unchanged. See [prototype scope and walkthrough](docs/FRONTEND_PROTOTYPE.md) for behavior, checks and limitations.
+
+## Run the frontend locally
+
+Use Node.js 24.18.1 (the local validation version) and npm. From the repository root:
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open http://127.0.0.1:5173 and select **Explore the demo**. No credentials or environment file are required. Edits are temporary and reset on refresh; use sample content only.
+
+```powershell
+npm run lint
+npm run format:check
+npm run typecheck
+npm run coverage
+npm run build
+npx playwright install chromium
+npm run e2e
+```
+
+The frontend workflow is configured but no GitHub run or deployment is claimed. Backend/worker/embedding feasibility and production security/release gates remain future work requiring separate authorization.

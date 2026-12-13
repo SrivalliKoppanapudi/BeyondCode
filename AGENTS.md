@@ -4,7 +4,7 @@
 
 Read docs/PRD.md and docs/USER_FLOWS.md completely before changes. They are the product source of truth. Read relevant architecture, database, API and AI design sections before implementation. Proposed defaults/open questions in design docs are not approved product decisions. Surface contradictions rather than silently choosing a new feature. User instructions take precedence.
 
-Current authorization: documentation only. Do not implement application functionality, install dependencies, run migrations, provision services or deploy until the user approves implementation. Do not edit source requirements without explicit instruction. Never discard user changes or commit/push unless requested.
+Current authorization (2026-12-09): frontend scaffolding and interactive UI prototype implementation only, using React, TypeScript, Vite, Tailwind CSS and shadcn/ui. Frontend dependencies, ESLint/Prettier/strict TypeScript, Vitest/React Testing Library and local browser validation are authorized. Use realistic isolated mock data for login/onboarding, Today, assistant, habits/hydration, journal/search, adaptive planner, career growth, personal mode, weekly review and settings. Growth and weekly review are authorized prototype previews; production P1 priority is unchanged. Do not implement backend functionality, real authentication, database connections, LLM integrations or external services. No migrations, provisioning, deployment, paid services or production integration until separately authorized. Do not edit source requirements without explicit instruction. Never discard user changes or commit/push unless requested.
 
 Solo developer, 20 days, 1–2 hours/day, zero development/deployment budget. P0 R01–R08 and R12–R15 first. PostgreSQL + pgvector, semantic journal search, persistent explicit AI memory, embedding generation, user-scoped retrieval and curated resource retrieval are mandatory MVP scope. P1 career goals, weekly review and demo simulation remain approved backlog. No paid service or trial requiring spend. No microservices, Redis/broker, broad crawling/ingestion, MCP, multi-agent application, employer/calendar integrations, voice, native apps, wearables or complex analytics. Do not delegate to sub-agents unless the user explicitly asks.
 
@@ -44,7 +44,7 @@ Follow DATABASE_DESIGN.md and ERD.md together. Owner filter and RLS must apply b
 
 Instrument each feature per docs/OBSERVABILITY.md with redacted structured events, latency/outcomes and failure signals. LangSmith/Sentry export must be quota-bounded and allowlisted; no prompt, journal, memory, vector, token, cookie or user/chat identifiers leave through telemetry. Disable unsafe/exhausted export, retain local redacted signals; observability outages must not break user operations. Test redaction before enabling any exporter.
 
-Before finishing a slice reconcile PRD, flows, architecture, schema, ERD, API, AI workflow, testing, observability, UI, DIAGRAMS.md, CICD.md and CODE_QUALITY.md as applicable. Validate Markdown table column counts and separators, links and fenced blocks; do not rely only on whitespace checks. Add requirement IDs to tests and record telemetry/test evidence in CODEX_LOG.md. Document migrations, retention and free-tier limitations. Requirement removal, lowered coverage or spending requires explicit user decision. Current documentation authorization does not authorize implementation.
+Before finishing a slice reconcile PRD, flows, architecture, schema, ERD, API, AI workflow, testing, observability, UI, DIAGRAMS.md, CICD.md and CODE_QUALITY.md as applicable. Validate Markdown table column counts and separators, links and fenced blocks; do not rely only on whitespace checks. Add requirement IDs to tests and record telemetry/test evidence in CODEX_LOG.md. Document migrations, retention and free-tier limitations. Requirement removal, lowered coverage or spending requires explicit user decision. Frontend prototype authorization does not authorize production integrations or backend implementation.
 
 ## Required engineering and CI gates
 
@@ -54,4 +54,24 @@ All applicable required lint, format, type, security, test, separate coverage, R
 
 Use parameterized SQL/ORM, validated tool inputs, safe text rendering and no arbitrary model-driven shell/URL execution. Each feature emits allowlisted structured logs with request correlation, outcome code and duration; never raw personal content or secrets. Test redaction and exporter failure independently of domain transactions. Validate pgvector/source version/user isolation with real PostgreSQL, not a superuser-only test or SQLite substitute. Preserve deletion retry tombstone until Auth cleanup and never roll back deployed databases automatically. Free hosting, security-scanner network/CI allowances and backup/restore limitations must be disclosed rather than worked around with paid services.
 
-Update relevant docs and CODEX_LOG.md for meaningful collaboration: user request, files changed, decisions, actual verification and remaining issues. Keep changes reviewable. End with outcome, checks, unresolved limitations and next task. Wait for explicit implementation approval after this initial documentation task.
+Update relevant docs and CODEX_LOG.md for meaningful collaboration: user request, files changed, decisions, actual verification and remaining issues. Keep changes reviewable. End with outcome, checks, unresolved limitations and next task. Wait for separate approval before expanding beyond the authorized frontend prototype.
+
+
+## Learning and implementation approach
+BeyondCode is both a production-oriented application and a hands-on learning project.
+
+For frontend engineering and CI work, explain the proposed structure, execution flow, dependencies, trade-offs and quality gates before implementation. Afterwards explain the changed configuration and how to run, inspect and debug it, distinguishing locally verified results from GitHub-only checks. Provide practical Git and pull request guidance when relevant. Preserve the existing incremental testing and security requirements.
+
+During backend and AI implementation:
+
+- Implement only one small feature at a time.
+- Before coding, explain the concepts, architecture, request flow and implementation approach.
+- Explain why each dependency, design pattern and abstraction is necessary.
+- After implementation, explain the files, important functions and execution flow with practical examples.
+- Explain alternative approaches and their trade-offs.
+- Write and explain meaningful tests alongside implementation.
+- Explain agent state, nodes, edges, tools, memory, retrieval and tracing wherever applicable.
+- Provide a small independent coding exercise to verify my understanding.
+- Do not move to the next feature until I approve the current implementation.
+
+Preserve all existing project requirements, security standards and testing policies.

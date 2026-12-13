@@ -1,0 +1,27 @@
+repos:
+  - repo: local
+    hooks:
+      - id: staged-whitespace
+        name: Check staged whitespace and conflict markers
+        entry: git diff --cached --check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: frontend-format
+        name: Check frontend formatting
+        entry: npm --prefix frontend run format:check
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: frontend-lint
+        name: Lint frontend
+        entry: npm --prefix frontend run lint
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: gitleaks
+        name: Scan staged changes for secrets
+        entry: node frontend/scripts/staged-secrets.mjs
+        language: system
+        pass_filenames: false
+        always_run: true

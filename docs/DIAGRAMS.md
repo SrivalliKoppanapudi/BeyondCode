@@ -153,14 +153,14 @@ sequenceDiagram
     UI->>API: HTTPS request + Bearer token
     API->>API: Verify signature, issuer, audience, expiry, subject
     alt Invalid or expired token
-        API-->>UI: 401; no data access
+        API-->>UI: 401 - no data access
         UI->>Auth: Refresh if session permits
         Auth-->>UI: New token or sign-in required
     else Verified identity
-        API->>DB: Begin transaction; set local verified owner context
+        API->>DB: Begin transaction and set local verified owner context
         API->>DB: Owner-scoped service query under non-bypass role and RLS
         DB-->>API: Owned result or no matching row
-        API->>DB: Commit or rollback; discard local context
+        API->>DB: Commit or rollback and discard local context
         API-->>UI: Result or 404 for absent/foreign object
     end
     User->>UI: Sign out / change account
@@ -220,7 +220,7 @@ sequenceDiagram
     Domain->>Domain: Deterministic placement and feasibility validation
     alt Missing information or infeasible
         Domain-->>API: Clarification / explicit conflicts
-        API-->>UI: Explain; live plan unchanged
+        API-->>UI: Explain - live plan unchanged
     else Feasible proposal
         API->>DB: Persist immutable before/after and base/source versions
         API-->>UI: Proposal comparison and reasons
@@ -230,11 +230,11 @@ sequenceDiagram
             API->>DB: Mark rejected only
             API-->>UI: Live plan unchanged
         else Approve
-            API->>DB: Begin; lock plan and affected reminder rows
+            API->>DB: Begin transaction and lock plan and affected reminder rows
             API->>Domain: Recheck owner, expiry, versions, current state and consent
             alt Stale or no longer feasible
                 API->>DB: Rollback
-                API-->>UI: 409/422; request fresh review
+                API-->>UI: 409/422 - request fresh review
             else Current and feasible
                 API->>DB: Update plan + future unsent occurrences + versions + decision + idempotent result
                 API->>DB: Commit all changes atomically

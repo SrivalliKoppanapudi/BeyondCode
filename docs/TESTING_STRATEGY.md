@@ -1,5 +1,7 @@
 # Testing Strategy
 
+Frontend prototype status (2026-12-10): Vitest/RTL, separate 80% line/branch thresholds and Playwright desktop/mobile tests now exist in frontend/. See [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) and CODEX_LOG.md for actual results. Mock UI checks do not establish database isolation, real semantic quality, durable delivery or backend coverage. The future-system strategy below remains required before production acceptance.
+
 P0 R15: every feature includes corresponding tests. This is a planned strategy; no test suite, dependency or CI workflow is created by this documentation task. Tests must protect user-visible behavior and failure recovery, not mirror implementation. PRD acceptance takes precedence over coverage metrics.
 
 ## Incremental TDD and release gates
@@ -62,7 +64,7 @@ Run concurrency tests using independent connections and synchronization barriers
 
 ## GitHub Actions plan
 
-Future CI workflow (not created now): trigger pull requests and default-branch pushes; read-only repository permissions; cancel superseded runs. Pin action revisions and dependency lockfiles once selected. Jobs:
+The configured frontend-only workflow is described in [FRONTEND_CI_GUIDE.md](FRONTEND_CI_GUIDE.md). The complete future CI workflow must also cover the backend and retrieval jobs below. Trigger pull requests and default-branch pushes; use read-only repository permissions and cancel superseded runs. Pin action revisions and dependency lockfiles. Jobs:
 
 1. Static/docs/security: CODE_QUALITY.md lint/format/type/security tools; relative links, valid Markdown table headers/column counts, schema/entity consistency and Mermaid parse check when a renderer is available.
 2. Backend: isolated PostgreSQL+pgvector service, migrations, Pytest/HTTPX unit/integration/mocked workflow tests, coverage XML/HTML; fail under either 80% threshold.

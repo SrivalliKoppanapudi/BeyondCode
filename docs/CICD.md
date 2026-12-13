@@ -1,6 +1,10 @@
 # CI/CD Standards
 
-Documentation plan, 2026-12-08. No GitHub workflow, hook, service connection or deployment is created here. Implementation and deployment remain unauthorized. Preserve the 20-day, 20–40h, zero-budget plan and mandatory PostgreSQL + pgvector. TESTING_STRATEGY.md owns test scenarios/coverage; CODE_QUALITY.md owns tools/policies; this document owns workflow/release mechanics. DIAGRAMS.md visualizes the pipeline.
+Frontend CI update (2026-12-13): [.github/workflows/ci.yml](../.github/workflows/ci.yml) defines the frontend-only `ci-required` aggregate, dependency and secret scans, and browser artifacts. See [FRONTEND_CI_GUIDE.md](FRONTEND_CI_GUIDE.md) for operation and limitations. This does not implement or pass the future backend, retrieval, release or deployment gates described below. Remote execution and repository settings remain unverified.
+
+Frontend prototype update (2026-12-10): the earlier frontend validation workflow has been replaced by the frontend CI workflow above. [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) distinguishes prototype checks from the full production gate below. No deploy workflow, host, branch protection or secrets were configured.
+
+The 2026-12-08 plan below describes the complete future system. Frontend CI and hooks are now authorized; backend implementation and deployment remain outside the current authorization. Preserve the 20-day, 20–40h, zero-budget plan and mandatory PostgreSQL + pgvector. TESTING_STRATEGY.md owns test scenarios/coverage; CODE_QUALITY.md owns tools/policies; this document owns workflow/release mechanics. DIAGRAMS.md visualizes the pipeline.
 
 ## Solo branch and pull request workflow
 
@@ -33,7 +37,7 @@ Once code exists, changes to shared docs/contracts/CI/security/lockfiles run ful
 
 Cancel superseded validation runs by branch/PR; bound job timeouts, use a single supported browser and cache public dependencies/model weights keyed by locks/model revision. Keep artifacts small and synthetic, seven-day proposed retention. Do not cache DB dumps, .env, auth sessions or personal prompts. Store coverage XML/HTML, RAG metrics, redacted audit reports and failure-only Playwright traces. Gitleaks output must redact detected values before any artifact/log upload. Git history depth must include scanned commits; shallow missing history cannot be labeled a complete scan.
 
-Required workflow files are future work, not delivered by these docs: .github/workflows/ci.yml, deploy.yml (once a host is chosen), .github/dependabot.yml and optional PR template. Keep CI and local commands identical through future scripts/config, not copied divergent check logic.
+The frontend CI workflow and Dependabot configuration now exist. A deployment workflow (once authorized and a host is chosen) and optional PR template remain future work. Keep CI and local commands aligned through scripts/config, not copied divergent check logic.
 
 ## Trust, permissions and secrets
 

@@ -1,6 +1,6 @@
 # BeyondCode Architecture
 
-Status: engineering consistency review updated 2026-12-08. PRD v1.1 and USER_FLOWS.md remain authoritative. R12–R15 are finalized requirements; implementation choices below remain proposed. No application implementation authorized yet.
+Status: engineering consistency review updated 2026-12-08. PRD v1.1 and USER_FLOWS.md remain authoritative. R12–R15 are finalized requirements; implementation choices below remain proposed. A frontend-only mock prototype was authorized 2026-12-09; see [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md). Backend and production integrations remain unauthorized. Earlier implementation-status statements below describe the design review at that time.
 
 ## Repository and release scope
 

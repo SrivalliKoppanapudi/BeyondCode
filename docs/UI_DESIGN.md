@@ -1,5 +1,7 @@
 # UI Design and Figma Specification
 
+Implementation note (2026-12-10): the user separately authorized all ten frontend prototype screens, including Growth and Weekly Review previews. [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) records the implementation and limits. This exception permits P1 mock UI routes, without changing production priority or claiming P0 acceptance. The prototype uses the documented theme values, owned shadcn/ui patterns and Radix dialog behavior; no Figma file was created.
+
 Design baseline for P0 R01–R08/R12–R15, preserving P1 backlog. This is a handoff specification, not a Figma file or implemented UI. Product source: PRD.md and USER_FLOWS.md; interaction payloads: API_DESIGN.md. Display source-linked retrieval without exposing implementation terms such as vector dimensions, graph nodes or database job IDs to users.
 
 ## Design principles and information architecture
@@ -98,3 +100,7 @@ Suggested Figma pages: 00 Foundations (tokens/type/grid), 01 Components (variant
 P1 Growth retains goal/milestone/resource screens (reusing P0 retrieval); weekly review retains unknown-log handling; simulated demo retains isolated clock/no real notifications. Do not add these routes before their implementation gate. No Figma API/plugin action requested or performed.
 
 Acceptance: 360/390/768/1440 frames, 320px overflow and 200% zoom checks; measured contrast; keyboard walkthrough/focus restoration; explicit source/consent/deletion states; no false save/send/approval success. Vitest/RTL verifies components and states; Playwright covers critical desktop/mobile interactions per TESTING_STRATEGY.md. Design diagrams are guides, not evidence that an accessible UI has been implemented.
+
+## Appearance requirements (approved 2026-12-10)
+
+The prototype offers Light, Dark and System appearance in Settings, plus a header toggle between the resolved light and dark appearances. System follows changes in the device preference. The selected preference persists locally and is independent of work/personal mode; all four combinations retain the existing mode accents. Dark surfaces use near-black semantic tokens with legible text, controls and focus indicators. Appearance is a browser preference, not an account setting or a production integration. Today provides a local assistant draft, shared career-goal progress, hydration actions and a visible upcoming reminder; the planner retains its explicit approval workflow.
