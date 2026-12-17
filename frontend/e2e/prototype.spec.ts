@@ -1,4 +1,27 @@
 import { test, expect } from '@playwright/test';
+import { expectNoHorizontalOverflow } from './overflow-diagnostics';
+test('R15 narrow header keeps mode controls usable on assistant and planner', async ({
+  page,
+}, testInfo) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore the demo' }).click();
+  await page.getByRole('button', { name: 'Start my demo day' }).click();
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const route of ['assistant', 'planner']) {
+    await page.evaluate((value) => {
+      location.hash = value;
+    }, route);
+    await expect(page.locator('main')).toHaveAttribute('data-page', route);
+    await expectNoHorizontalOverflow(page, testInfo, `header-${route}`);
+    await page.getByRole('button', { name: 'Personal', exact: true }).click();
+    await expect(page.locator('.app')).toHaveAttribute(
+      'data-theme',
+      'personal',
+    );
+    await page.getByRole('button', { name: 'Work', exact: true }).click();
+    await expect(page.locator('.app')).toHaveAttribute('data-theme', 'work');
+  }
+});
 test('R15 all screens fit narrow viewports and retain usable text at 200 percent', async ({
   page,
 }, testInfo) => {
@@ -24,12 +47,7 @@ test('R15 all screens fit narrow viewports and retain usable text at 200 percent
     await expect(page.locator('main')).toHaveAttribute('data-page', route);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.setViewportSize({ width: 320, height: 800 });
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= window.innerWidth,
-      ),
-      route,
-    ).toBe(true);
+    await expectNoHorizontalOverflow(page, testInfo, route);
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.evaluate(() => {
@@ -87,11 +105,7 @@ test('R01/R02/R05/R07/R08 desktop and mobile prototype journey', async ({
     'BODY',
   );
   await page.setViewportSize({ width: 320, height: 800 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= window.innerWidth,
-    ),
-  ).toBe(true);
+  await expectNoHorizontalOverflow(page, testInfo, 'planner-personal');
   await page.screenshot({
     path: `test-results/${testInfo.project.name}-320px.png`,
     fullPage: true,
