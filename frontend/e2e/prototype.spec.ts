@@ -1,5 +1,27 @@
 import { test, expect } from '@playwright/test';
 import { expectNoHorizontalOverflow } from './overflow-diagnostics';
+test('R15 narrow header keeps mode controls usable on assistant and planner', async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Explore the demo' }).click();
+  await page.getByRole('button', { name: 'Start my demo day' }).click();
+  for (const route of ['assistant', 'planner']) {
+    await page.evaluate((value) => {
+      location.hash = value;
+    }, route);
+    await expect(page.locator('main')).toHaveAttribute('data-page', route);
+    await expectNoHorizontalOverflow(page, testInfo, `header-${route}`);
+    await page.getByRole('button', { name: 'Personal', exact: true }).click();
+    await expect(page.locator('.app')).toHaveAttribute(
+      'data-theme',
+      'personal',
+    );
+    await page.getByRole('button', { name: 'Work', exact: true }).click();
+    await expect(page.locator('.app')).toHaveAttribute('data-theme', 'work');
+  }
+});
 test('R15 all screens fit narrow viewports and retain usable text at 200 percent', async ({
   page,
 }, testInfo) => {
