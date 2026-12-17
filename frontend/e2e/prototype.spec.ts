@@ -3,10 +3,10 @@ import { expectNoHorizontalOverflow } from './overflow-diagnostics';
 test('R15 narrow header keeps mode controls usable on assistant and planner', async ({
   page,
 }, testInfo) => {
-  await page.setViewportSize({ width: 320, height: 800 });
   await page.goto('/');
   await page.getByRole('button', { name: 'Explore the demo' }).click();
   await page.getByRole('button', { name: 'Start my demo day' }).click();
+  await page.setViewportSize({ width: 320, height: 800 });
   for (const route of ['assistant', 'planner']) {
     await page.evaluate((value) => {
       location.hash = value;

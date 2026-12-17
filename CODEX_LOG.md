@@ -101,3 +101,10 @@ Verification: `npm ci --offline --no-audit` succeeded from the local cache; the 
 - Changes: let the mobile breadcrumb shrink and wrap while keeping mode controls usable. Added an R15 browser regression checking both affected routes for overflow and exercising both mode buttons at 320px. Existing checks and CI gates remain intact; no telemetry behavior changed.
 - Verification: Windows Playwright full suite, frontend formatting and typecheck were run; see the task report for final results. The supplied Ubuntu run is the failing baseline; a new GitHub Actions run on the final commit is required to verify the fix in that environment. No commit or push was made.
 - Final local results: Playwright 10/10, ESLint, Prettier and TypeScript passed on Windows. Ubuntu CI and the aggregate status remain unverified until the changes are committed and run on GitHub.
+
+## 2026-12-18 — Investigate mobile CI timeout
+
+- Request: inspect the supplied Playwright artifacts and fix the remaining CI failure. The Ubuntu trace shows the new narrow-header test timed out clicking Start my demo day: onboarding text and checkbox labels intercepted pointer events after resizing the mobile viewport before navigation. The prior overflow regressions passed in that run. The trace does not establish why pointer hit testing differed from Windows.
+- Change: resize after completing onboarding, as in the existing browser journeys, before checking both affected routes and using both mode controls at 320px. No CI gate, application code, dependencies or telemetry changed. The supplied artifacts remain untracked and untouched.
+- Limitation: this test no longer exercises onboarding at the resized viewport; a real 320px mobile onboarding interaction and Ubuntu CI remain unverified. Inspect the next GitHub run and separately investigate narrow mobile onboarding if the interception reproduces in a real device or a matching browser environment.
+- Local verification: Windows Playwright 10/10, ESLint and Prettier passed. GitHub Ubuntu execution remains pending.
