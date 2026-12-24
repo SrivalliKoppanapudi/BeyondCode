@@ -49,3 +49,32 @@ npm run e2e
 ```
 
 The frontend workflow is configured but no GitHub run or deployment is claimed. Backend/worker/embedding feasibility and production security/release gates remain future work requiring separate authorization.
+
+## Set up the backend environment
+
+Use [uv](https://docs.astral.sh/uv/getting-started/installation/) 0.14.0.
+
+On Windows, install the signed 64-bit [CPython 3.14.11 release](https://www.python.org/downloads/release/python-31411/) for your user. From the repository root in PowerShell:
+
+```powershell
+cd backend
+uv lock --check --no-managed-python
+uv sync --locked --no-managed-python
+uv run --locked --no-managed-python python --version
+uv pip check
+```
+
+On Linux, uv can install the pinned interpreter. From the repository root:
+
+```bash
+cd backend
+uv python install 3.14.11 --no-bin
+uv lock --check
+uv sync --locked
+uv run --locked python --version
+uv pip check
+```
+
+`backend/.python-version` pins CPython 3.14.11 for this project. `--no-bin` skips creating interpreter entry points in the user executable directory. The sync creates `backend/.venv` and installs the versions in `backend/uv.lock`. Use `uv run --locked` to run with that interpreter without activating the environment. If your editor asks for a Python executable, select `backend\.venv\Scripts\python.exe` on Windows or `backend/.venv/bin/python` on Linux.
+
+When intentionally changing dependencies, regenerate with `uv lock` and review the manifest and lockfile together. This setup installs the framework and ASGI server. The application entry point is a later scaffolding task.
