@@ -2,7 +2,7 @@
 
 Frontend prototype update (2026-12-10): a bounded local content-free UI diagnostic buffer and redaction test are implemented. No exporter, SDK, provider account or external monitor is connected. [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) records this limited evidence; the future API/worker/AI observability requirements below remain unimplemented.
 
-P0 R15 design; nothing is provisioned or installed. Instrument API, worker, embedding pipeline and LangGraph incrementally with each feature. Keep one monolith and free-tier-only services. Operational telemetry describes system behavior, never the user's life. No separate Prometheus/Grafana/ELK stack, paid retention or automated AI debugging.
+P0 R15 design. The backend foundation emits JSON startup, shutdown and HTTP completion events to stdout. Request events contain a server-generated UUID, a route template when available, a bounded method, status, duration and safe error code. The supported Uvicorn command disables raw access logs. Worker, embedding and LangGraph telemetry will be added with those features. No external exporter or monitor is provisioned. See the [local launch command](../README.md#set-up-the-backend-environment).
 
 ## Signals and ownership
 

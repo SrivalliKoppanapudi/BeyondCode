@@ -1,10 +1,10 @@
 # CI/CD Standards
 
-Frontend CI update (2026-12-13): [.github/workflows/ci.yml](../.github/workflows/ci.yml) defines the frontend-only `ci-required` aggregate, dependency and secret scans, and browser artifacts. See [FRONTEND_CI_GUIDE.md](FRONTEND_CI_GUIDE.md) for operation and limitations. This does not implement or pass the future backend, retrieval, release or deployment gates described below. Remote execution and repository settings remain unverified.
+Foundation CI update (2026-12-24): [.github/workflows/ci.yml](../.github/workflows/ci.yml) feeds the frontend, browser, repository security and backend foundation jobs into `ci-required`. See [FRONTEND_CI_GUIDE.md](FRONTEND_CI_GUIDE.md) for the frontend jobs and [CODEX_LOG.md](../CODEX_LOG.md) for local evidence. The revised workflow's hosted execution and repository settings remain unverified.
 
 Frontend prototype update (2026-12-10): the earlier frontend validation workflow has been replaced by the frontend CI workflow above. [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) distinguishes prototype checks from the full production gate below. No deploy workflow, host, branch protection or secrets were configured.
 
-The 2026-12-08 plan below describes the complete future system. Frontend CI and hooks are now authorized; backend implementation and deployment remain outside the current authorization. Preserve the 20-day, 20–40h, zero-budget plan and mandatory PostgreSQL + pgvector. TESTING_STRATEGY.md owns test scenarios/coverage; CODE_QUALITY.md owns tools/policies; this document owns workflow/release mechanics. DIAGRAMS.md visualizes the pipeline.
+The plan below describes the complete future system. The current authorization covers the frontend and backend foundation validation. Production integrations and deployment are separate phases. Preserve the 20-day, 20–40h, zero-budget plan and mandatory PostgreSQL + pgvector. TESTING_STRATEGY.md owns test scenarios/coverage; CODE_QUALITY.md owns tools/policies; this document owns workflow/release mechanics. DIAGRAMS.md visualizes the pipeline.
 
 ## Solo branch and pull request workflow
 
@@ -37,7 +37,7 @@ Once code exists, changes to shared docs/contracts/CI/security/lockfiles run ful
 
 Cancel superseded validation runs by branch/PR; bound job timeouts, use a single supported browser and cache public dependencies/model weights keyed by locks/model revision. Keep artifacts small and synthetic, seven-day proposed retention. Do not cache DB dumps, .env, auth sessions or personal prompts. Store coverage XML/HTML, RAG metrics, redacted audit reports and failure-only Playwright traces. Gitleaks output must redact detected values before any artifact/log upload. Git history depth must include scanned commits; shallow missing history cannot be labeled a complete scan.
 
-The frontend CI workflow and Dependabot configuration now exist. A deployment workflow (once authorized and a host is chosen) and optional PR template remain future work. Keep CI and local commands aligned through scripts/config, not copied divergent check logic.
+The [CI workflow](../.github/workflows/ci.yml) runs a backend foundation job alongside the existing frontend, security and browser jobs. The backend uses pinned uv and Python, locked installation, Ruff, strict mypy, Bandit, Pytest/HTTPX and pip-audit over the locked runtime and development graph. It checks line and branch coverage independently and uploads available JSON and XML reports for seven days. `ci-required` requires all four job results to be successful. Database integration, RAG evaluation and deployment remain later checks tied to those implementations. Dependabot tracks npm, uv and GitHub Actions.
 
 ## Trust, permissions and secrets
 

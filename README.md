@@ -24,7 +24,7 @@ The planned responsive web app combines professional work mode with a calm perso
 - [Agent instructions](AGENTS.md): scope, coding, security and testing rules.
 - [Codex log](CODEX_LOG.md): collaboration history and actual verification.
 
-Status: an interactive frontend prototype is implemented in [frontend](frontend/package.json), under limited frontend authorization. All ten requested screens use sample data. Backend, real authentication, semantic retrieval, durable scheduling and external services remain unimplemented. Production requirements and priorities are unchanged. See [prototype scope and walkthrough](docs/FRONTEND_PROTOTYPE.md) for behavior, checks and limitations.
+Status: the [frontend prototype](frontend/package.json) uses sample data on all ten screens. The [backend foundation](backend/app/main.py) provides the versioned health API, configuration, request logging and validation CI. Authentication, database connectivity, business endpoints, AI and durable scheduling are future slices. See [prototype scope and walkthrough](docs/FRONTEND_PROTOTYPE.md) for frontend behavior and limitations.
 
 ## Run the frontend locally
 
@@ -48,7 +48,7 @@ npx playwright install chromium
 npm run e2e
 ```
 
-The frontend workflow is configured but no GitHub run or deployment is claimed. Backend/worker/embedding feasibility and production security/release gates remain future work requiring separate authorization.
+The CI workflow combines frontend and backend foundation checks. Worker, embedding and production release acceptance require additional implementation and evidence.
 
 ## Set up the backend environment
 
@@ -77,4 +77,25 @@ uv pip check
 
 `backend/.python-version` pins CPython 3.14.11 for this project. `--no-bin` skips creating interpreter entry points in the user executable directory. The sync creates `backend/.venv` and installs the versions in `backend/uv.lock`. Use `uv run --locked` to run with that interpreter without activating the environment. If your editor asks for a Python executable, select `backend\.venv\Scripts\python.exe` on Windows or `backend/.venv/bin/python` on Linux.
 
-When intentionally changing dependencies, regenerate with `uv lock` and review the manifest and lockfile together. This setup installs the framework and ASGI server. The application entry point is a later scaffolding task.
+When intentionally changing dependencies, regenerate with `uv lock` and review the manifest and lockfile together.
+
+From `backend/`, copy `.env.example` to `.env` to allow both local Vite origins. Use `Copy-Item .env.example .env` on PowerShell or `cp .env.example .env` on Linux. The two settings are `BEYONDCODE_ENVIRONMENT` (`development`, `testing` or `production`) and `BEYONDCODE_ALLOWED_ORIGINS` (a JSON array of exact origins). Production accepts only HTTPS origins and disables interactive API documentation. An empty origin list permits same-origin use without cross-origin headers.
+
+```bash
+uv run --locked python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+`GET /api/v1/health` returns `200 {"status":"ok"}`. `GET /api/v1/health/ready` returns `503 {"status":"not_ready"}` until database and pgvector checks exist. Open `http://127.0.0.1:8000/docs` in development to inspect the API. Keep `--no-access-log` when launching Uvicorn so its access logger does not record raw URLs or client addresses. The application emits its own redacted JSON request events.
+
+From `backend/`, run the same backend checks used in CI:
+
+```bash
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy
+uv run --locked bandit -r app scripts
+uv run --locked pytest --cov --cov-report=term-missing --cov-report=json:reports/coverage.json --cov-report=xml:reports/coverage.xml
+uv run --locked python scripts/check_coverage.py
+uv run --locked python scripts/export_audit_requirements.py
+uv run --locked pip-audit --strict --no-deps --disable-pip -r reports/audit-requirements.txt
+```

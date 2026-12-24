@@ -1,6 +1,6 @@
 # REST API Design
 
-Proposed P0 contracts; no endpoints implemented. Base /api/v1. JSON uses snake_case, UUID strings, ISO dates, RFC3339 UTC timestamps with Z and IANA timezone strings. Auth uses Supabase SDK directly; application has no password endpoint.
+Base /api/v1. JSON uses snake_case, UUID strings, ISO dates, RFC3339 UTC timestamps with Z and IANA timezone strings. Auth uses Supabase SDK directly; application has no password endpoint. The foundation implements the two health routes. Other routes remain proposed.
 
 ## Common contract
 
@@ -119,5 +119,7 @@ Use /settings/previews and PATCH /me for enabling/disabling indexing/memory retr
 Assistant messages can now request journal_search, resource_search or explicit memory_save. Responses use existing answer/clarification/confirmation envelope and add sources:[{type:"note"|"memory"|"resource",id,version,excerpt:null|string,url:null|string}]. Domain-source IDs are returned only to their owner; public URLs from catalog only. Absent evidence returns no-match answer, never invented sources. Plan approval also checks used-memory source versions and consent/preference version.
 
 Health addition: GET /health/ready unauthenticated returns 200 {status:"ready"} or 503 {status:"not_ready"} after bounded DB/pgvector capability checks; generic errors only, rate-limited/cached. Existing /health remains liveness. No public raw database metrics, queue/admin data or worker tick routes. See OBSERVABILITY.md for restricted operational checks and export rules.
+
+Foundation behavior: readiness returns `503 {"status":"not_ready"}` with `Cache-Control: no-store` while the DB capability check is unavailable. The HTTP layer returns the common error envelope for routing, validation and unexpected request errors. Validation messages omit raw input, with `fields: {}` in this foundation. The server generates `X-Request-ID` on each HTTP response and uses the same UUID in an error envelope. The health payloads and browser CORS preflights use their own protocol responses.
 
 Deletion consistency: DELETE /me disables dispatch/indexing/retrieval first and returns deletion_pending only after committed intent. Repeated deletion is safe; other normal application operations reject deleting accounts with 403 account_deleting. The server retains a minimal profile tombstone through personal-child purge and Auth cleanup, then Auth FK cascade removes it. Do not report completed cleanup while Auth deletion is still failing. Health/operations diagnostics never expose deletion state for other users. Contract/security/redaction tests are required by CODE_QUALITY.md and CICD.md before release.

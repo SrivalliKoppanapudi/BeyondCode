@@ -11,7 +11,7 @@ The workflow in [.github/workflows/ci.yml](../.github/workflows/ci.yml) validate
 - `frontend` checks Prettier, document consistency, ESLint, TypeScript, Vitest and the build. The coverage command also runs the unit tests. Vitest includes unimported source and separately fails below 80% lines or 80% branches; its existing narrow exclusions cover tests and entry wiring. Coverage is uploaded for seven days even after failure if generated.
 - `security` audits the complete npm graph at low severity or higher, fetches a pinned Gitleaks release, verifies its SHA-256, and scans the full checked-out Git history and current files. Findings are redacted and no secret report is uploaded. An audit, download, checksum or scan failure fails the job. Full-history findings need review and real credentials need rotation.
 - `e2e` installs locked dependencies and Playwright's Chromium with Linux libraries, starts the local mock app via Playwright, and runs desktop and mobile projects. Its HTML report and test-results directory are uploaded for seven days even on failure. Screenshots and traces are retained on failure; tests must use synthetic data.
-- `ci-required` runs after all three jobs, including when one fails, and succeeds only if each result is `success`. Configure this exact status as the required check when GitHub supports it. It is only a frontend gate; future backend, RAG and production checks must be added before release.
+- `ci-required` runs after frontend, security, browser and backend foundation checks, including when a job fails. Every result must be `success`. Configure this exact status as the required check when GitHub supports it. Future database, RAG and production checks remain release requirements.
 
 ## Debugging a failure
 

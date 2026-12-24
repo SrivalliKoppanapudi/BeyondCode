@@ -1,2 +1,11 @@
 /ci-artifacts-inspection/
 /backend/.venv/
+.env
+.env.*
+!.env.example
+__pycache__/
+/backend/.coverage
+/backend/.mypy_cache/
+/backend/.pytest_cache/
+/backend/.ruff_cache/
+/backend/reports/
