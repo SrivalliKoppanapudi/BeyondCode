@@ -2,9 +2,11 @@
 
 Frontend prototype status (2026-12-10): Vitest/RTL, separate 80% line/branch thresholds and Playwright desktop/mobile tests now exist in frontend/. See [FRONTEND_PROTOTYPE.md](FRONTEND_PROTOTYPE.md) and CODEX_LOG.md for actual results. Mock UI checks do not establish database isolation, real semantic quality, durable delivery or backend coverage. The future-system strategy below remains required before production acceptance.
 
-P0 R15: every feature includes corresponding tests. This is a planned strategy; no test suite, dependency or CI workflow is created by this documentation task. Tests must protect user-visible behavior and failure recovery, not mirror implementation. PRD acceptance takes precedence over coverage metrics.
+P0 R15: every feature includes corresponding tests. Tests must protect user-visible behavior and failure recovery, not mirror implementation. PRD acceptance takes precedence over coverage metrics.
 
 ## Incremental TDD and release gates
+
+Backend foundation update (2026-12-24). Pytest and HTTPX exercise the real FastAPI ASGI stack, including lifespan, configuration, liveness/readiness, CORS, safe error envelopes and correlation/log redaction. Tests use synthetic inputs and no external services. The backend CI job runs these tests and checks line and branch JSON totals independently with `backend/scripts/check_coverage.py`. This suite covers the foundation. PostgreSQL, worker, domain, model and retrieval tests apply when their slices are implemented.
 
 For each small behavior: identify requirement/flow -> write a failing test -> implement minimum behavior -> refactor -> run focused suite -> update relevant contracts/docs/log. Include permission, invalid-input and failure cases as part of the slice. Do not implement an entire subsystem before testing. A defect begins with a regression test. Pure documentation changes require consistency checks, not artificial application tests.
 

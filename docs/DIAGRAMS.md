@@ -248,6 +248,8 @@ No model call inside the approval transaction. Past/completed/fixed items remain
 
 ## 8. CI/CD pipeline
 
+This is the target release pipeline. The current `ci-required` workflow aggregates the frontend, browser, repository security and backend foundation jobs. Database integration, retrieval evaluation and deployment stages apply when those capabilities are implemented. See [CI/CD standards](CICD.md).
+
 ```mermaid
 flowchart TD
     BRANCH["Small feature branch: tests + code + docs"] --> PR["Pull request and solo self-review"]

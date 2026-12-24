@@ -25,3 +25,15 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+      - id: backend-format
+        name: Check backend formatting
+        entry: uv --directory backend run --locked ruff format --check .
+        language: system
+        pass_filenames: false
+        files: ^backend/(.*\.py|pyproject\.toml|uv\.lock)$
+      - id: backend-lint
+        name: Check backend lint
+        entry: uv --directory backend run --locked ruff check .
+        language: system
+        pass_filenames: false
+        files: ^backend/(.*\.py|pyproject\.toml|uv\.lock)$

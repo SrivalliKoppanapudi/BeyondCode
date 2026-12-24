@@ -1,4 +1,4 @@
-name: Frontend CI
+name: CI
 on:
   pull_request:
     branches: [main]
@@ -66,6 +66,47 @@ jobs:
         run: |
           "$RUNNER_TEMP/gitleaks" git --redact=100 --no-banner --exit-code 1 .
           "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner --exit-code 1 .
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.14.0"
+          working-directory: backend
+          cache-dependency-glob: backend/uv.lock
+      - run: uv python install
+      - run: uv sync --locked
+      - name: Quality and static security
+        run: |
+          uv run --locked ruff check .
+          uv run --locked ruff format --check .
+          uv run --locked mypy
+          uv run --locked bandit -r app scripts
+      - name: Test and enforce independent coverage gates
+        run: |
+          uv run --locked pytest --cov --cov-report=term-missing --cov-report=json:reports/coverage.json --cov-report=xml:reports/coverage.xml
+          uv run --locked python scripts/check_coverage.py
+      - name: Audit locked runtime and development dependencies
+        run: |
+          uv run --locked python scripts/export_audit_requirements.py
+          uv run --locked pip-audit --strict --no-deps --disable-pip -r reports/audit-requirements.txt
+      - name: Upload backend coverage
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: backend-coverage
+          path: |
+            backend/reports/coverage.json
+            backend/reports/coverage.xml
+          if-no-files-found: ignore
+          retention-days: 7
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -97,17 +138,19 @@ jobs:
   ci-required:
     name: ci-required
     if: always()
-    needs: [frontend, security, e2e]
+    needs: [frontend, security, e2e, backend]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions: {}
     steps:
-      - name: Require every frontend job to succeed
+      - name: Require every validation job to succeed
         env:
           FRONTEND_RESULT: ${{ needs.frontend.result }}
           SECURITY_RESULT: ${{ needs.security.result }}
           E2E_RESULT: ${{ needs.e2e.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
         run: |
           test "$FRONTEND_RESULT" = success
           test "$SECURITY_RESULT" = success
           test "$E2E_RESULT" = success
+          test "$BACKEND_RESULT" = success
