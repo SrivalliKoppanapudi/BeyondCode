@@ -13,6 +13,7 @@ The planned responsive web app combines professional work mode with a calm perso
 - [Architecture](docs/ARCHITECTURE.md): review findings, modular monolith, tradeoffs and open decisions.
 - [Diagrams](docs/DIAGRAMS.md): nine Mermaid architecture, application, AI, RAG, auth, reminder, planning, CI/CD and deployment views.
 - [Database design](docs/DATABASE_DESIGN.md): entities, ownership, constraints, indexes and transaction recovery.
+- [Supabase and database setup](docs/DATABASE_SETUP.md): migration and runtime roles, authentication and local integration testing.
 - [ERD](docs/ERD.md): complete P0 Mermaid entity diagram, keys, cardinalities, vector storage and index/constraint inventory.
 - [API design](docs/API_DESIGN.md): REST endpoints, validation and request/response contracts.
 - [AI workflows](docs/AI_WORKFLOWS.md): LangGraph state, nodes, tools, routing and safety.
@@ -24,7 +25,7 @@ The planned responsive web app combines professional work mode with a calm perso
 - [Agent instructions](AGENTS.md): scope, coding, security and testing rules.
 - [Codex log](CODEX_LOG.md): collaboration history and actual verification.
 
-Status: the [frontend prototype](frontend/package.json) uses sample data on all ten screens. The [backend foundation](backend/app/main.py) provides the versioned health API, configuration, request logging and validation CI. Authentication, database connectivity, business endpoints, AI and durable scheduling are future slices. See [prototype scope and walkthrough](docs/FRONTEND_PROTOTYPE.md) for frontend behavior and limitations.
+Status: the [frontend prototype](frontend/package.json) uses sample data on all ten screens. The [backend](backend/app/main.py) provides a versioned health API and Supabase-authenticated onboarding and preferences backed by PostgreSQL. Follow the [database setup](docs/DATABASE_SETUP.md) before using these APIs. Frontend authentication wiring, other business endpoints, AI and durable scheduling are future slices.
 
 ## Run the frontend locally
 
@@ -85,9 +86,9 @@ From `backend/`, copy `.env.example` to `.env` to allow both local Vite origins.
 uv run --locked python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
-`GET /api/v1/health` returns `200 {"status":"ok"}`. `GET /api/v1/health/ready` returns `503 {"status":"not_ready"}` until database and pgvector checks exist. Open `http://127.0.0.1:8000/docs` in development to inspect the API. Keep `--no-access-log` when launching Uvicorn so its access logger does not record raw URLs or client addresses. The application emits its own redacted JSON request events.
+`GET /api/v1/health` returns `200 {"status":"ok"}`. `GET /api/v1/health/ready` returns 200 when the restricted connection and pgvector capability checks pass, otherwise 503. Open `http://127.0.0.1:8000/docs` in development to inspect the API. Keep `--no-access-log` when launching Uvicorn so its access logger does not record raw URLs or client addresses. The application emits its own redacted JSON request events.
 
-From `backend/`, run the same backend checks used in CI:
+From `backend/`, run the same backend checks used in CI. For the database tests, set `TEST_POSTGRES_URL` as described in [database setup](docs/DATABASE_SETUP.md#verify-locally).
 
 ```bash
 uv run --locked ruff check .

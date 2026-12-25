@@ -4,6 +4,8 @@ from fastapi import Request
 from starlette.exceptions import HTTPException
 from starlette.responses import JSONResponse
 
+from app.core.errors import ApplicationError
+
 HTTP_ERRORS = {
     400: ("invalid_request", "The request is invalid."),
     401: ("invalid_token", "Authentication is required."),
@@ -20,9 +22,14 @@ PROTOCOL_HEADERS = {"allow", "retry-after", "www-authenticate"}
 
 
 def error_response(
-    request: Request, status: int, headers: dict[str, str] | None = None
+    request: Request,
+    status: int,
+    headers: dict[str, str] | None = None,
+    public_error: tuple[str, str] | None = None,
 ) -> JSONResponse:
-    code, message = HTTP_ERRORS.get(status, ("http_error", "The request could not be completed."))
+    code, message = public_error or HTTP_ERRORS.get(
+        status, ("http_error", "The request could not be completed.")
+    )
     request.state.error_code = code
     return JSONResponse(
         status_code=status,
@@ -47,6 +54,12 @@ async def handle_http_error(request: Request, exception: Exception) -> JSONRespo
         if name.lower() in PROTOCOL_HEADERS
     }
     return error_response(request, error.status_code, headers)
+
+
+async def handle_application_error(request: Request, exception: Exception) -> JSONResponse:
+    error = cast(ApplicationError, exception)
+    headers = {"WWW-Authenticate": "Bearer"} if error.status == 401 else None
+    return error_response(request, error.status, headers, error.public_error)
 
 
 async def handle_validation_error(request: Request, _error: Exception) -> JSONResponse:

@@ -1,6 +1,6 @@
 # Database Design
 
-Proposed PostgreSQL + mandatory pgvector schema for P0 R01–R08/R12–R15. Migrations are future Alembic work; no SQL applied. Optional P1 goals/milestones/demo tables are excluded from initial migrations. Complete entity inventory and relationship diagram: ERD.md.
+PostgreSQL + mandatory pgvector schema for P0 R01–R08/R12–R15. Alembic revision `0001_p0_schema` installs these 21 application tables under the private `beyondcode` schema and references Supabase's existing `auth.users`. Optional P1 goals/milestones/demo tables are excluded. See [the ERD](ERD.md) and [setup instructions](DATABASE_SETUP.md). SQLAlchemy mappings describe the schema, and the migration contains a fixed SQL snapshot independent of later mapping changes.
 
 ## Shared rules
 
