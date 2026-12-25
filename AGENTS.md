@@ -2,6 +2,8 @@
 
 ## Authority and scope
 
+Current authorization (2026-12-25): implement PostgreSQL/pgvector storage and migrations, Supabase token verification, owned onboarding/profile/preferences APIs, and PostgreSQL integration validation for the December 27 submission. Deliver directly during the hackathon. Frontend integration, reminder behavior, adaptive planning, AI, deployment, commits and pushes remain outside this authorization.
+
 Current authorization (2026-12-24): complete backend foundation phases 2–5 for the December 27 submission, including FastAPI setup, settings, health, CORS, safe errors and logs, locked test/quality tools, and validation CI. Implement directly during the hackathon without the learning approval pauses below. Database connectivity, authentication, business APIs, AI functionality, deployment, commits and pushes still require separate authorization.
 
 Read docs/PRD.md and docs/USER_FLOWS.md completely before changes. They are the product source of truth. Read relevant architecture, database, API and AI design sections before implementation. Proposed defaults/open questions in design docs are not approved product decisions. Surface contradictions rather than silently choosing a new feature. User instructions take precedence.

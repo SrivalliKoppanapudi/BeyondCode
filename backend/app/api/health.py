@@ -1,7 +1,9 @@
-from typing import Literal
+from typing import Literal, cast
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Request, Response, status
 from pydantic import BaseModel
+
+from app.db.session import Database
 
 router = APIRouter(prefix="/health", tags=["health"])
 
@@ -24,7 +26,10 @@ async def health() -> Liveness:
     status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
     responses={status.HTTP_200_OK: {"model": Readiness, "description": "Ready"}},
 )
-async def readiness(response: Response) -> Readiness:
+def readiness(request: Request, response: Response) -> Readiness:
     response.headers["Cache-Control"] = "no-store"
-    # Recovery to ready requires the database and pgvector checks in the API contract.
+    database = cast(Database | None, request.app.state.database)
+    if database is not None and database.ready():
+        response.status_code = status.HTTP_200_OK
+        return Readiness(status="ready")
     return Readiness(status="not_ready")

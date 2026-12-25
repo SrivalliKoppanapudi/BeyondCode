@@ -1,6 +1,6 @@
 # BeyondCode Architecture
 
-Status (2026-12-24): the frontend mock prototype and backend foundation are implemented. PRD v1.1 and USER_FLOWS.md remain authoritative. The current backend scope covers the application factory, settings, health, CORS, error handling, logging and validation CI. Database, authentication, domain and AI integrations remain proposed implementation slices. Earlier implementation-status statements below describe the design review at that time.
+Status (2026-12-25): the frontend mock prototype, backend foundation, PostgreSQL/pgvector schema and Supabase-authenticated profile endpoints are implemented. PRD v1.1 and USER_FLOWS.md remain authoritative. The browser still uses mock data. Other domain APIs, the worker and AI integrations remain planned. See [Supabase database setup](DATABASE_SETUP.md).
 
 ## Repository and release scope
 

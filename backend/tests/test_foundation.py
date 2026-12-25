@@ -28,7 +28,13 @@ async def test_r15_openapi_version_and_paths() -> None:
     async with open_client(create_app(Settings())) as client:
         schema = (await client.get("/openapi.json")).json()
         assert schema["info"]["title"] == "BeyondCode API"
-        assert set(schema["paths"]) == {HEALTH, f"{HEALTH}/ready"}
+        assert set(schema["paths"]) == {
+            HEALTH,
+            f"{HEALTH}/ready",
+            "/api/v1/me",
+            "/api/v1/onboarding",
+            "/api/v1/settings/previews",
+        }
         assert set(schema["paths"][f"{HEALTH}/ready"]["get"]["responses"]) == {"200", "503"}
         assert (await client.get("/docs")).status_code == 200
         assert (await client.get("/health")).status_code == 404

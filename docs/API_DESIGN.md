@@ -1,6 +1,6 @@
 # REST API Design
 
-Base /api/v1. JSON uses snake_case, UUID strings, ISO dates, RFC3339 UTC timestamps with Z and IANA timezone strings. Auth uses Supabase SDK directly; application has no password endpoint. The foundation implements the two health routes. Other routes remain proposed.
+Base /api/v1. JSON uses snake_case, UUID strings, ISO dates, RFC3339 UTC timestamps with Z and IANA timezone strings. Auth uses Supabase SDK directly; the application has no password endpoint. Health, onboarding and profile/settings routes are implemented. Other routes remain proposed.
 
 ## Common contract
 
@@ -120,6 +120,8 @@ Assistant messages can now request journal_search, resource_search or explicit m
 
 Health addition: GET /health/ready unauthenticated returns 200 {status:"ready"} or 503 {status:"not_ready"} after bounded DB/pgvector capability checks; generic errors only, rate-limited/cached. Existing /health remains liveness. No public raw database metrics, queue/admin data or worker tick routes. See OBSERVABILITY.md for restricted operational checks and export rules.
 
-Foundation behavior: readiness returns `503 {"status":"not_ready"}` with `Cache-Control: no-store` while the DB capability check is unavailable. The HTTP layer returns the common error envelope for routing, validation and unexpected request errors. Validation messages omit raw input, with `fields: {}` in this foundation. The server generates `X-Request-ID` on each HTTP response and uses the same UUID in an error envelope. The health payloads and browser CORS preflights use their own protocol responses.
+Foundation behavior: readiness returns `503 {"status":"not_ready"}` with `Cache-Control: no-store` while the restricted DB capability check is unavailable. The HTTP layer returns the common error envelope for routing, validation and unexpected request errors. Validation messages omit raw input, with `fields: {}`. The server generates `X-Request-ID` on each HTTP response and uses the same UUID in an error envelope. The health payloads and browser CORS preflights use their own protocol responses.
+
+The database/authentication slice implements `GET /me`, `POST /onboarding`, `POST /settings/previews` and `PATCH /me`. New sessions have no implicit profile. An owned settings preview lasts ten minutes and is consumed on successful confirmation. While scheduler reconciliation is unavailable, previews report conflicts for schedule-affecting changes when active reminders or planned items exist, and confirmation fails without a partial write. [Supabase setup](DATABASE_SETUP.md) documents the roles, token configuration and launch sequence.
 
 Deletion consistency: DELETE /me disables dispatch/indexing/retrieval first and returns deletion_pending only after committed intent. Repeated deletion is safe; other normal application operations reject deleting accounts with 403 account_deleting. The server retains a minimal profile tombstone through personal-child purge and Auth cleanup, then Auth FK cascade removes it. Do not report completed cleanup while Auth deletion is still failing. Health/operations diagnostics never expose deletion state for other users. Contract/security/redaction tests are required by CODE_QUALITY.md and CICD.md before release.

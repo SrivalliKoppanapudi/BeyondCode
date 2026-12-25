@@ -6,7 +6,7 @@ P0 R15: every feature includes corresponding tests. Tests must protect user-visi
 
 ## Incremental TDD and release gates
 
-Backend foundation update (2026-12-24). Pytest and HTTPX exercise the real FastAPI ASGI stack, including lifespan, configuration, liveness/readiness, CORS, safe error envelopes and correlation/log redaction. Tests use synthetic inputs and no external services. The backend CI job runs these tests and checks line and branch JSON totals independently with `backend/scripts/check_coverage.py`. This suite covers the foundation. PostgreSQL, worker, domain, model and retrieval tests apply when their slices are implemented.
+Backend database/auth update (2026-12-25). Pytest and HTTPX exercise the real FastAPI ASGI stack. The database suite uses a disposable PostgreSQL/pgvector database and an unprivileged API login to verify migration upgrade/downgrade, transaction rollback, vector dimensions and ranking, source-version eligibility, cross-user isolation and pooled owner reset. Authentication tests use locally signed synthetic tokens and synthetic public keys. CI requires the database fixture and checks independent line and branch coverage with `backend/scripts/check_coverage.py`. Worker, other domain APIs, model and retrieval quality tests apply when those slices are implemented.
 
 For each small behavior: identify requirement/flow -> write a failing test -> implement minimum behavior -> refactor -> run focused suite -> update relevant contracts/docs/log. Include permission, invalid-input and failure cases as part of the slice. Do not implement an entire subsystem before testing. A defect begins with a regression test. Pure documentation changes require consistency checks, not artificial application tests.
 
