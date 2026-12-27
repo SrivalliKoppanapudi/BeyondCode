@@ -6,6 +6,50 @@ BeyondCode is a proactive companion for software professionals, built for the Ge
 
 The planned responsive web app combines professional work mode with a calm personal mode, durable reminders, habits and factual work journaling. Mandatory MVP retrieval uses PostgreSQL + pgvector for semantic journal search, explicit persistent AI memory and curated free resources. Solo-developer scope: 20 days, 1–2 hours per day, zero budget. Existing functionality is preserved; expanded P0 is high risk within 20–40h. Notification delivery is best effort; free-hosting worker and embedding feasibility remain unresolved.
 
+## Try the database-backed demo
+
+When urgent work takes over an evening, BeyondCode shows what can still fit before bedtime. Review the original and proposed times, then approve or reject. Approval moves linked future alerts in the same PostgreSQL transaction.
+
+[Codex Evidence Pack](docs/evidence/README.md) · [Acceptance matrix](docs/evidence/matrix.md) · [90-second walkthrough](docs/evidence/demo.md)
+
+![Planner preview from a local test account](docs/evidence/proposal.png)
+
+```mermaid
+flowchart LR
+  Web[React and Vite] --> Auth[Supabase Auth]
+  Web --> API[FastAPI with verified JWT]
+  API --> Graph[LangGraph]
+  Graph -->|consented messages| Groq
+  API --> Services[Owner-scoped services]
+  Services --> MiniLM[Local ONNX MiniLM]
+  Services --> DB[(PostgreSQL and pgvector)]
+  Worker[Reminder worker] --> DB
+  Worker --> Telegram
+```
+
+Use an isolated loopback PostgreSQL instance with pgvector and permission to create test roles and databases. Never point the fixture at a shared database. With Docker available, the following PowerShell commands use the CI image. The local verification used native PostgreSQL instead. Use Node 24, uv 0.14.0 and Python 3.14.11.
+
+```powershell
+$pw = [guid]::NewGuid().ToString("N")
+docker run --rm -d --name beyondcode-local -p 127.0.0.1:55573:5432 -e "POSTGRES_PASSWORD=$pw" pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
+$env:TEST_POSTGRES_URL = "postgresql+psycopg://postgres:${pw}@127.0.0.1:55573/postgres"
+cd frontend
+npm ci
+npm run build
+cd ../backend
+uv sync --locked
+uv run --locked python -m scripts.model
+uv run --locked python -m pytest tests/local_demo.py -s -q
+```
+
+Open [the sandbox](http://127.0.0.1:8017) after startup. It migrates a new disposable database and serves the built UI with a temporary signed test identity. Use synthetic data only. Everyone on this machine can access the same demo identity. Reload and reopen after five minutes. No live bot or generation credentials are required. From another terminal in frontend, run `npx playwright install chromium` then `node scripts/sandbox.mjs` against a fresh sandbox. Stop with Ctrl+C, then `docker stop beyondcode-local` if using this container.
+
+## Connected deployment
+
+No verified public deployment. Follow [database setup](docs/DATABASE_SETUP.md) and [worker operations](docs/CORE_BACKEND.md). Supply the migration URL to Alembic only. From backend, run `uv run --locked alembic upgrade head`, install the model as above and start the API as documented below. Run `uv run --locked python -m app.worker` as a separate persistent process using the restricted worker role. Use verified TLS, exact HTTPS CORS origins, and the production web origin in Supabase Site URL and confirmation redirect settings. Configure frontend/.env.example values in an ignored .env.local before building. Only the publishable key belongs in the browser. Set the backend Groq key and an account-listed JSON chat model to enable consented messages. Disable third-party tracing until redaction and quotas are validated.
+
+The sandbox uses the connected controls with a synthetic session. A configured build uses Supabase email and password. Unconfigured development mode retains the earlier isolated design prototype. Career and weekly review remain prototype previews. Delivery requires a running worker. Search indexes up to eight current records per request. See [remaining gaps](docs/evidence/matrix.md).
+
 ## Documentation
 
 - [PRD](docs/PRD.md): authoritative requirements, priorities and scope.
@@ -25,9 +69,7 @@ The planned responsive web app combines professional work mode with a calm perso
 - [Agent instructions](AGENTS.md): scope, coding, security and testing rules.
 - [Codex log](CODEX_LOG.md): collaboration history and actual verification.
 
-Status: the [frontend prototype](frontend/package.json) uses sample data on all ten screens. The [backend](backend/app/main.py) provides a versioned health API and Supabase-authenticated onboarding and preferences backed by PostgreSQL. Follow the [database setup](docs/DATABASE_SETUP.md) before using these APIs. Frontend authentication wiring, other business endpoints, AI and durable scheduling are future slices.
-
-## Run the frontend locally
+## Run the original frontend prototype locally
 
 Use Node.js 24.18.1 (the local validation version) and npm. From the repository root:
 
@@ -86,6 +128,8 @@ From `backend/`, copy `.env.example` to `.env` to allow both local Vite origins.
 uv run --locked python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --no-access-log
 ```
 
+See [core backend operations](docs/CORE_BACKEND.md) for Supabase migrations, the reminder worker and Telegram linking.
+
 `GET /api/v1/health` returns `200 {"status":"ok"}`. `GET /api/v1/health/ready` returns 200 when the restricted connection and pgvector capability checks pass, otherwise 503. Open `http://127.0.0.1:8000/docs` in development to inspect the API. Keep `--no-access-log` when launching Uvicorn so its access logger does not record raw URLs or client addresses. The application emits its own redacted JSON request events.
 
 From `backend/`, run the same backend checks used in CI. For the database tests, set `TEST_POSTGRES_URL` as described in [database setup](docs/DATABASE_SETUP.md#verify-locally).
@@ -95,6 +139,7 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked mypy
 uv run --locked bandit -r app scripts
+uv run --locked python -m scripts.model
 uv run --locked pytest --cov --cov-report=term-missing --cov-report=json:reports/coverage.json --cov-report=xml:reports/coverage.xml
 uv run --locked python scripts/check_coverage.py
 uv run --locked python scripts/export_audit_requirements.py

@@ -1,0 +1,880 @@
+{
+  "backend": {
+    "totals": {
+      "num_statements": 2296,
+      "covered_lines": 2169,
+      "num_branches": 532,
+      "covered_branches": 430
+    },
+    "files": {
+      "app/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/api/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/api/assistant.py": {
+        "num_statements": 77,
+        "covered_lines": 64,
+        "num_branches": 32,
+        "covered_branches": 21
+      },
+      "app/api/core.py": {
+        "num_statements": 126,
+        "covered_lines": 124,
+        "num_branches": 2,
+        "covered_branches": 2
+      },
+      "app/api/errors.py": {
+        "num_statements": 21,
+        "covered_lines": 21,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/api/health.py": {
+        "num_statements": 18,
+        "covered_lines": 18,
+        "num_branches": 2,
+        "covered_branches": 2
+      },
+      "app/api/memory.py": {
+        "num_statements": 61,
+        "covered_lines": 55,
+        "num_branches": 4,
+        "covered_branches": 3
+      },
+      "app/api/middleware.py": {
+        "num_statements": 23,
+        "covered_lines": 21,
+        "num_branches": 6,
+        "covered_branches": 5
+      },
+      "app/api/profiles.py": {
+        "num_statements": 29,
+        "covered_lines": 29,
+        "num_branches": 2,
+        "covered_branches": 2
+      },
+      "app/api/search.py": {
+        "num_statements": 14,
+        "covered_lines": 11,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/api/telegram.py": {
+        "num_statements": 42,
+        "covered_lines": 40,
+        "num_branches": 8,
+        "covered_branches": 6
+      },
+      "app/core/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/core/auth.py": {
+        "num_statements": 65,
+        "covered_lines": 64,
+        "num_branches": 20,
+        "covered_branches": 19
+      },
+      "app/core/config.py": {
+        "num_statements": 51,
+        "covered_lines": 51,
+        "num_branches": 22,
+        "covered_branches": 22
+      },
+      "app/core/errors.py": {
+        "num_statements": 5,
+        "covered_lines": 5,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/core/observability.py": {
+        "num_statements": 37,
+        "covered_lines": 35,
+        "num_branches": 4,
+        "covered_branches": 3
+      },
+      "app/db/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/db/schema.py": {
+        "num_statements": 80,
+        "covered_lines": 79,
+        "num_branches": 8,
+        "covered_branches": 8
+      },
+      "app/db/session.py": {
+        "num_statements": 43,
+        "covered_lines": 39,
+        "num_branches": 4,
+        "covered_branches": 3
+      },
+      "app/main.py": {
+        "num_statements": 62,
+        "covered_lines": 62,
+        "num_branches": 4,
+        "covered_branches": 4
+      },
+      "app/modules/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/modules/adaptive.py": {
+        "num_statements": 99,
+        "covered_lines": 90,
+        "num_branches": 38,
+        "covered_branches": 27
+      },
+      "app/modules/assistant.py": {
+        "num_statements": 56,
+        "covered_lines": 54,
+        "num_branches": 10,
+        "covered_branches": 9
+      },
+      "app/modules/delivery.py": {
+        "num_statements": 43,
+        "covered_lines": 43,
+        "num_branches": 12,
+        "covered_branches": 12
+      },
+      "app/modules/embeddings.py": {
+        "num_statements": 57,
+        "covered_lines": 50,
+        "num_branches": 12,
+        "covered_branches": 8
+      },
+      "app/modules/habits.py": {
+        "num_statements": 128,
+        "covered_lines": 120,
+        "num_branches": 32,
+        "covered_branches": 25
+      },
+      "app/modules/journal.py": {
+        "num_statements": 75,
+        "covered_lines": 73,
+        "num_branches": 8,
+        "covered_branches": 4
+      },
+      "app/modules/owned.py": {
+        "num_statements": 72,
+        "covered_lines": 69,
+        "num_branches": 14,
+        "covered_branches": 13
+      },
+      "app/modules/profiles/__init__.py": {
+        "num_statements": 0,
+        "covered_lines": 0,
+        "num_branches": 0,
+        "covered_branches": 0
+      },
+      "app/modules/profiles/repository.py": {
+        "num_statements": 23,
+        "covered_lines": 23,
+        "num_branches": 2,
+        "covered_branches": 2
+      },
+      "app/modules/profiles/schemas.py": {
+        "num_statements": 73,
+        "covered_lines": 69,
+        "num_branches": 10,
+        "covered_branches": 6
+      },
+      "app/modules/profiles/service.py": {
+        "num_statements": 138,
+        "covered_lines": 132,
+        "num_branches": 52,
+        "covered_branches": 47
+      },
+      "app/modules/reminders.py": {
+        "num_statements": 229,
+        "covered_lines": 220,
+        "num_branches": 72,
+        "covered_branches": 61
+      },
+      "app/modules/retrieval.py": {
+        "num_statements": 19,
+        "covered_lines": 18,
+        "num_branches": 4,
+        "covered_branches": 3
+      },
+      "app/modules/scheduling.py": {
+        "num_statements": 110,
+        "covered_lines": 104,
+        "num_branches": 44,
+        "covered_branches": 37
+      },
+      "app/modules/search.py": {
+        "num_statements": 41,
+        "covered_lines": 37,
+        "num_branches": 14,
+        "covered_branches": 10
+      },
+      "app/modules/telegram.py": {
+        "num_statements": 67,
+        "covered_lines": 62,
+        "num_branches": 6,
+        "covered_branches": 3
+      },
+      "app/modules/today.py": {
+        "num_statements": 152,
+        "covered_lines": 146,
+        "num_branches": 40,
+        "covered_branches": 30
+      },
+      "app/worker.py": {
+        "num_statements": 160,
+        "covered_lines": 141,
+        "num_branches": 44,
+        "covered_branches": 33
+      }
+    }
+  },
+  "frontend": {
+    "totals": {
+      "lines": {
+        "total": 612,
+        "covered": 526,
+        "skipped": 0,
+        "pct": 85.94
+      },
+      "statements": {
+        "total": 631,
+        "covered": 539,
+        "skipped": 0,
+        "pct": 85.41
+      },
+      "functions": {
+        "total": 272,
+        "covered": 231,
+        "skipped": 0,
+        "pct": 84.92
+      },
+      "branches": {
+        "total": 500,
+        "covered": 427,
+        "skipped": 0,
+        "pct": 85.4
+      },
+      "branchesTrue": {
+        "total": 0,
+        "covered": 0,
+        "skipped": 0,
+        "pct": 100
+      }
+    },
+    "files": {
+      "src/App.tsx": {
+        "lines": {
+          "total": 94,
+          "covered": 84,
+          "skipped": 0,
+          "pct": 89.36
+        },
+        "functions": {
+          "total": 36,
+          "covered": 30,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 100,
+          "covered": 88,
+          "skipped": 0,
+          "pct": 88
+        },
+        "branches": {
+          "total": 55,
+          "covered": 50,
+          "skipped": 0,
+          "pct": 90.9
+        }
+      },
+      "src/Auth.tsx": {
+        "lines": {
+          "total": 28,
+          "covered": 25,
+          "skipped": 0,
+          "pct": 89.28
+        },
+        "functions": {
+          "total": 6,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 83.33
+        },
+        "statements": {
+          "total": 31,
+          "covered": 27,
+          "skipped": 0,
+          "pct": 87.09
+        },
+        "branches": {
+          "total": 22,
+          "covered": 13,
+          "skipped": 0,
+          "pct": 59.09
+        }
+      },
+      "src/Connected.tsx": {
+        "lines": {
+          "total": 208,
+          "covered": 142,
+          "skipped": 0,
+          "pct": 68.26
+        },
+        "functions": {
+          "total": 81,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 66.66
+        },
+        "statements": {
+          "total": 210,
+          "covered": 143,
+          "skipped": 0,
+          "pct": 68.09
+        },
+        "branches": {
+          "total": 195,
+          "covered": 148,
+          "skipped": 0,
+          "pct": 75.89
+        }
+      },
+      "src/Sandbox.tsx": {
+        "lines": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 10,
+          "covered": 10,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/vite-env.d.ts": {
+        "lines": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/components/ErrorBoundary.tsx": {
+        "lines": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/components/shared.tsx": {
+        "lines": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 19,
+          "covered": 19,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/components/ui/button.tsx": {
+        "lines": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 3,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 66.66
+        }
+      },
+      "src/components/ui/dialog.tsx": {
+        "lines": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 8,
+          "covered": 7,
+          "skipped": 0,
+          "pct": 87.5
+        }
+      },
+      "src/features/Assistant.tsx": {
+        "lines": {
+          "total": 32,
+          "covered": 32,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 33,
+          "covered": 32,
+          "skipped": 0,
+          "pct": 96.96
+        },
+        "branches": {
+          "total": 19,
+          "covered": 18,
+          "skipped": 0,
+          "pct": 94.73
+        }
+      },
+      "src/features/Growth.tsx": {
+        "lines": {
+          "total": 17,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 17,
+          "covered": 17,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 12,
+          "covered": 10,
+          "skipped": 0,
+          "pct": 83.33
+        }
+      },
+      "src/features/Hydration.tsx": {
+        "lines": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 12,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 10,
+          "covered": 10,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/features/Journal.tsx": {
+        "lines": {
+          "total": 54,
+          "covered": 53,
+          "skipped": 0,
+          "pct": 98.14
+        },
+        "functions": {
+          "total": 27,
+          "covered": 26,
+          "skipped": 0,
+          "pct": 96.29
+        },
+        "statements": {
+          "total": 55,
+          "covered": 54,
+          "skipped": 0,
+          "pct": 98.18
+        },
+        "branches": {
+          "total": 36,
+          "covered": 35,
+          "skipped": 0,
+          "pct": 97.22
+        }
+      },
+      "src/features/Login.tsx": {
+        "lines": {
+          "total": 19,
+          "covered": 19,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 19,
+          "covered": 19,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 14,
+          "covered": 14,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/features/Planner.tsx": {
+        "lines": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 22,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 26,
+          "covered": 25,
+          "skipped": 0,
+          "pct": 96.15
+        }
+      },
+      "src/features/Review.tsx": {
+        "lines": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 5,
+          "covered": 5,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 10,
+          "covered": 10,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/features/Settings.tsx": {
+        "lines": {
+          "total": 39,
+          "covered": 37,
+          "skipped": 0,
+          "pct": 94.87
+        },
+        "functions": {
+          "total": 23,
+          "covered": 20,
+          "skipped": 0,
+          "pct": 86.95
+        },
+        "statements": {
+          "total": 40,
+          "covered": 38,
+          "skipped": 0,
+          "pct": 95
+        },
+        "branches": {
+          "total": 16,
+          "covered": 14,
+          "skipped": 0,
+          "pct": 87.5
+        }
+      },
+      "src/features/Today.tsx": {
+        "lines": {
+          "total": 16,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 75
+        },
+        "functions": {
+          "total": 12,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 75
+        },
+        "statements": {
+          "total": 17,
+          "covered": 12,
+          "skipped": 0,
+          "pct": 70.58
+        },
+        "branches": {
+          "total": 25,
+          "covered": 22,
+          "skipped": 0,
+          "pct": 88
+        }
+      },
+      "src/lib/appearance.ts": {
+        "lines": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/lib/mock-data.ts": {
+        "lines": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 11,
+          "covered": 11,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/lib/model.ts": {
+        "lines": {
+          "total": 9,
+          "covered": 9,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 8,
+          "covered": 8,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 10,
+          "covered": 10,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/lib/telemetry.ts": {
+        "lines": {
+          "total": 4,
+          "covered": 4,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 3,
+          "covered": 3,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 6,
+          "covered": 6,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 2,
+          "covered": 2,
+          "skipped": 0,
+          "pct": 100
+        }
+      },
+      "src/lib/utils.ts": {
+        "lines": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "functions": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "statements": {
+          "total": 1,
+          "covered": 1,
+          "skipped": 0,
+          "pct": 100
+        },
+        "branches": {
+          "total": 0,
+          "covered": 0,
+          "skipped": 0,
+          "pct": 100
+        }
+      }
+    }
+  }
+}
