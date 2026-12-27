@@ -31,6 +31,8 @@ READINESS = text("""
       )
       AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'beyondcode.profiles'::regclass)
       AND has_table_privilege('beyondcode.profiles', 'SELECT')
+      AND has_table_privilege('beyondcode.reminder_occurrences', 'INSERT')
+      AND to_regprocedure('beyondcode.accept_telegram_start(integer,bytea,text,timestamptz)') IS NOT NULL
 """)
 
 

@@ -70,3 +70,7 @@ Tests capture all LangSmith/Sentry/log payloads with synthetic secret/canary str
 ## Engineering and release integration
 
 Structured logging/redaction tests accompany each feature per CODE_QUALITY.md and AGENTS.md. CICD.md requires these checks before trusted deployment and verifies worker/encoder state in addition to API readiness. Release correlation uses sanitized commit/release identifiers, never user IDs. Build/security/test artifacts use synthetic data and seven-day bounded retention; production database backups are a separate encrypted recovery procedure and never ordinary CI artifacts. Telemetry source maps or optional hosted analysis must not expose runtime secrets or private content. Optional CodeQL/Sonar source scanning is distinct from operational LangSmith/Sentry tracing and cannot replace required domain/redaction tests.
+
+## Core backend delivery events
+
+The core APIs use the existing redacted HTTP request event and server-issued correlation IDs. The worker records `notification_attempt_finished` with an internal UUID for the tick, outcome, redacted provider code and duration. `reminder_worker_failure` records restricted database or timeout failures. Worker heartbeat is exposed only through authenticated Today, alongside that owner's Telegram connection state. No provider payloads, reminder titles, work notes, chat IDs or tokens enter these events. Production webhook and hosting smoke checks require a configured environment.

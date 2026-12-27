@@ -95,6 +95,8 @@ jobs:
           cache-dependency-glob: backend/uv.lock
       - run: uv python install
       - run: uv sync --locked
+      - name: Verify pinned local MiniLM assets for offline evaluation
+        run: uv run --locked python -m scripts.model
       - name: Quality and static security
         run: |
           uv run --locked ruff check .

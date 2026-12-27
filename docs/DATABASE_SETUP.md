@@ -1,15 +1,16 @@
 # Supabase database and authentication setup
 
-This slice uses one Supabase project for hosted PostgreSQL, pgvector and Auth. The API connects through a restricted PostgreSQL login and verifies Supabase user access tokens from the project's public signing keys. The browser will sign in with the Supabase client when frontend integration is authorized.
+One Supabase project provides hosted PostgreSQL, pgvector and Auth. The API connects through a restricted PostgreSQL login and verifies access tokens from the project's public signing keys. The configured browser signs in with the Supabase client. Apply through 0005_index and see the [release notes](evidence/README.md) for local model setup.
 
 ## Configure the project
 
 1. Create or select a free Supabase project. In **Authentication → JWT Signing Keys**, make an asymmetric ES256 or RS256 key current. An existing legacy HS256 project must issue fresh user tokens after the switch. The API accepts an authenticated user access token from the selected project.
 2. In the dashboard's **Connect** dialog copy the direct connection details, or the shared **Session pooler** details for IPv4. Download the database CA certificate. Use `sslmode=verify-full` and `sslrootcert` with the actual CA path. URL-encode passwords and parameter values when composing connection URLs.
-3. From a privileged `psql` connection, run the statement below once. Use `\password beyondcode_api` in `psql` to enter a unique password interactively. Keep this role out of all other role memberships, especially migration and Supabase administrative roles.
+3. From a privileged `psql` connection, run the statement below once. Use `\password beyondcode_api` in `psql` to enter a unique password interactively. Set the worker password separately with `\password beyondcode_worker`. Keep both roles out of all other role memberships, especially migration and Supabase administrative roles.
 
 ```sql
 CREATE ROLE beyondcode_api LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE beyondcode_worker LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 ```
 
 4. From `backend/`, set `BEYONDCODE_MIGRATION_URL` in the shell or secret manager to the privileged connection, with scheme `postgresql+psycopg://`. Use the dashboard's privileged username (for the session pooler it normally has a project suffix). Run:
@@ -43,5 +44,5 @@ On Windows, if system policy rejects Psycopg's bundled native wrapper, Psycopg a
 - `GET /api/v1/me` returns the authenticated user's profile, or 404 before onboarding.
 - `POST /api/v1/onboarding` creates the profile, explicitly selected habits and an empty plan in one transaction. It requires an idempotency key.
 - `POST /api/v1/settings/previews` stores a versioned, expiring confirmation preview and requires an idempotency key.
-- `PATCH /api/v1/me` updates preferences with an expected version. Schedule-affecting fields also require a matching owned preview. If existing schedule entries would need reconciliation, the API reports a conflict until the scheduler slice can perform that work atomically.
+- `PATCH /api/v1/me` updates preferences with an expected version. Schedule-affecting fields also require a matching owned preview. The API reconciles eligible future reminder occurrences in the same transaction. See [core backend operations](CORE_BACKEND.md) for worker and Telegram setup.
 - `GET /api/v1/health` and `GET /api/v1/health/ready` provide liveness and PostgreSQL/pgvector readiness.

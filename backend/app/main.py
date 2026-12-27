@@ -9,10 +9,15 @@ from pydantic_settings import SettingsError
 from starlette.exceptions import HTTPException
 from starlette.middleware.cors import CORSMiddleware
 
+from app.api.assistant import router as assistant_router
+from app.api.core import router as core_router
 from app.api.errors import handle_application_error, handle_http_error, handle_validation_error
 from app.api.health import router as health_router
+from app.api.memory import router as memory_router
 from app.api.middleware import UnexpectedErrorMiddleware
 from app.api.profiles import router as profile_router
+from app.api.search import router as search_router
+from app.api.telegram import router as telegram_router
 from app.core.auth import SupabaseAuth
 from app.core.config import Settings
 from app.core.errors import ApplicationError
@@ -57,6 +62,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     api = APIRouter(prefix="/api/v1")
     api.include_router(health_router)
     api.include_router(profile_router)
+    api.include_router(core_router)
+    api.include_router(assistant_router)
+    api.include_router(memory_router)
+    api.include_router(search_router)
+    api.include_router(telegram_router)
     app.include_router(api)
     app.state.settings = settings
     app.state.database = None
@@ -69,7 +79,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         CORSMiddleware,
         allow_origins=settings.allowed_origins,
         allow_credentials=False,
-        allow_methods=("GET", "POST", "PATCH"),
+        allow_methods=("GET", "POST", "PATCH", "DELETE"),
         allow_headers=("Authorization", "Content-Type", "Idempotency-Key"),
         expose_headers=(REQUEST_ID_HEADER,),
     )

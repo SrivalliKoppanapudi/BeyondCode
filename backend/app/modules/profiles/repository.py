@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import exists, or_, select, text
+from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.orm import Session
@@ -9,10 +9,7 @@ from sqlalchemy.orm import Session
 from app.db.schema import (
     assistant_actions,
     idempotency_records,
-    plan_items,
     profiles,
-    reminder_definitions,
-    reminder_occurrences,
 )
 
 
@@ -28,25 +25,6 @@ def find_profile(session: Session, owner: UUID, *, lock: bool = False) -> RowMap
     if lock:
         query = query.with_for_update()
     return session.execute(query).mappings().one_or_none()
-
-
-def has_schedule(session: Session, owner: UUID) -> bool:
-    return bool(
-        session.scalar(
-            select(
-                or_(
-                    exists().where(
-                        reminder_definitions.c.user_id == owner, reminder_definitions.c.active
-                    ),
-                    exists().where(plan_items.c.user_id == owner, plan_items.c.status == "planned"),
-                    exists().where(
-                        reminder_occurrences.c.user_id == owner,
-                        reminder_occurrences.c.status.in_(("pending", "claimed", "retry_wait")),
-                    ),
-                )
-            )
-        )
-    )
 
 
 def find_preview(session: Session, owner: UUID, preview_id: UUID) -> RowMapping | None:
