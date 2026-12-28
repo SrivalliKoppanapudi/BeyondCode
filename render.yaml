@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: beyondcode-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: uv sync --locked --no-dev && .venv/bin/python -m scripts.model
+    startCommand: .venv/bin/python -m uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
+    healthCheckPath: /api/v1/health/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.14.11"
+      - key: UV_VERSION
+        value: "0.14.0"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: BEYONDCODE_ENVIRONMENT
+        value: production
+      - key: BEYONDCODE_ALLOWED_ORIGINS
+        sync: false
+      - key: BEYONDCODE_SUPABASE_URL
+        sync: false
+      - key: BEYONDCODE_DATABASE_URL
+        sync: false
+      - key: BEYONDCODE_GROQ_API_KEY
+        sync: false
+      - key: BEYONDCODE_GROQ_MODEL
+        sync: false
+      - key: BEYONDCODE_TELEGRAM_BOT_USERNAME
+        sync: false
+      - key: BEYONDCODE_TELEGRAM_WEBHOOK_SECRET
+        sync: false
