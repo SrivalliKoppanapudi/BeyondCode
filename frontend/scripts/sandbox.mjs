@@ -69,6 +69,14 @@ try {
     await visible('Plan approved');
   }
   await visible('21:00');
+  await click('Today');
+  await expect(page.getByText(/Practice guitar/)).toHaveCount(2);
+  await expect(page.getByText(/Practice guitar/).first()).toContainText(
+    '21:00',
+  );
+  await expect(page.getByText(/Practice guitar/).last()).toContainText(
+    /(?:21:00|9:00:00\s*PM)/i,
+  );
   await click('Routines');
   if (!(await page.getByText('Log serving').count())) {
     await fill('Habit', 'Water');
@@ -101,6 +109,10 @@ try {
   await fill('Memory', 'Short practice sessions');
   await click('Review memory');
   await visible('Forget');
+  await page.reload();
+  await click('Open sandbox');
+  await click('Memory');
+  await visible('Short practice sessions');
   await fill('Recall memories', 'short practice');
   await click('Search');
   await visible('Search complete');
@@ -109,6 +121,9 @@ try {
   ).toHaveCount(2);
   await click('Forget');
   await visible('Removed');
+  await fill('Recall memories', 'short practice');
+  await click('Search');
+  await visible('No matching sources.');
   await click('Assistant');
   await fill('Find free resources', 'python programming');
   await click('Search');

@@ -10,8 +10,12 @@ const root = document.getElementById('root');
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
 const sandbox = location.origin === 'http://127.0.0.1:8017';
+const prototypeTest = import.meta.env.MODE === 'e2e';
 const configured =
-  !sandbox && url?.startsWith('https://') && key?.startsWith('sb_publishable_')
+  !prototypeTest &&
+  !sandbox &&
+  url?.startsWith('https://') &&
+  key?.startsWith('sb_publishable_')
     ? createClient(url, key, { auth: { detectSessionInUrl: false } })
     : null;
 if (root)
@@ -22,7 +26,7 @@ if (root)
           <Sandbox />
         ) : configured ? (
           <Auth client={configured} />
-        ) : import.meta.env.DEV && !key && !url ? (
+        ) : prototypeTest || (import.meta.env.DEV && !key && !url) ? (
           <App />
         ) : (
           <p>Configure Supabase to sign in.</p>
