@@ -64,7 +64,7 @@ Read official Render free-hosting and Supabase RLS documentation through web sea
 
 Validation: source documents read, repository inventory/status inspected, documentation checked for required sections, consistency and whitespace errors. No application tests run because no application exists. No implementation approval received. Next recommended task after approval: validate zero-cost hosting/Auth/database/worker feasibility, then implement a minimal authenticated, user-isolated onboarding/Today vertical slice with migrations and focused isolation tests.
 
-## 2026-12-10 — Appearance and dashboard refinement
+## 2026-12-10 â€” Appearance and dashboard refinement
 
 - Request: review the existing frontend and screenshots, add independent persistent appearance options, improve dashboard access and mobile density, preserve planner approval, and verify accessibility and responsive behavior.
 - Changes: frontend appearance tokens and controls, shared Growth preview state, Today assistant draft and career summary, responsive styling, appearance unit and Playwright coverage; UI_DESIGN.md records the approved appearance behavior.
@@ -78,7 +78,7 @@ Request: configure frontend CI, security scans, browser artifacts, Dependabot an
 
 Verification: `npm ci --offline --no-audit` succeeded from the local cache; the first ordinary install was interrupted after a long wait. Formatting, ESLint, TypeScript, production build, `npm audit --audit-level=low` (zero reported vulnerabilities), documentation validation and `git diff --check` passed. Vitest coverage passed 20 tests, 95.36% lines and 93.86% branches after elevated retry; the sandboxed attempt could not spawn workers (EPERM). Playwright passed all six desktop/mobile tests. Gitleaks, pre-commit and actionlint were unavailable locally, so hooks and scanner execution remain unverified. GitHub execution, artifact upload, full-history scan, Dependabot operation, free allowance and branch protection remain unverified. Next: review changes, install local hook tools, then push an approved branch and inspect the first GitHub run.
 
-## 2026-12-14 — Investigate first GitHub Actions Playwright failures
+## 2026-12-14 â€” Investigate first GitHub Actions Playwright failures
 
 - Request: inspect the supplied CI browser artifact, identify both causes before making fixes, rerun quality checks, and preserve accessibility and coverage gates.
 - Evidence: extracted `playwright-results.zip` into `ci-artifacts-inspection/`. The desktop R15 test reported document overflow at 320px on Assistant; the desktop R01/R02/R05/R07/R08 journey reported overflow at 320px on Planner after switching to Personal. Screenshots and error contexts show the affected states. The archive has traces but no separate Actions job log or recorded DOM width measurements.
@@ -87,7 +87,7 @@ Verification: `npm ci --offline --no-audit` succeeded from the local cache; the 
 - Next: reproduce on Ubuntu or collect DOM geometry at the failure in CI; inspect elements extending beyond the viewport and computed fonts, then write a regression test and implement the confirmed fix before repeating all gates.
 - Follow-up: workflow/dependabot/pre-commit formatting check passed. The approved outside-sandbox coverage rerun started, but had not completed at the time of this entry.
 
-## 2026-12-15 — CI overflow diagnostics
+## 2026-12-15 â€” CI overflow diagnostics
 
 - Request: capture actionable Ubuntu overflow evidence without changing the application, assertions or coverage gates; ignore downloaded/generated artifacts.
 - Changes: added a reusable Playwright helper for the 320px route checks (including Assistant) and personal-mode Planner journey. On failure it logs and attaches JSON with viewport/document widths, out-of-bounds element paths, classes, rectangles, computed typography/flex/grid/overflow styles and parent details, then preserves the original assertion. Diagnostic errors are reported without replacing the assertion failure. The JSON contains no text content or attribute values other than class names; use synthetic data only. Added a synthetic R15 regression and CI debugging guidance. Added a root ignore for the extracted archive; frontend report, test result and coverage directories were already ignored.
@@ -165,3 +165,12 @@ Requested final implementation, release verification and evidence. The attachmen
 Final integration checks included a successful connected browser run with temporary identity, linked reminder, approved revision, local journal search, memory recall and forgetting, resource retrieval and mobile clock-out. The full backend run returned 72 passed with 94.47% lines and 80.83% branches. The expanded frontend run returned 27 passed with 85.94% lines and 85.40% branches. See docs/evidence/coverage.json for per-file counts. A prototype rerun timed out on initial page navigation. The local milestone commit request was blocked by automated approval review pending explicit approval of incoming work. No remote action.
 
 The owner subsequently approved staging and local commits including incoming work. Release remains on hold. A subsequent backend run showed failures while Playwright was running. The prototype suite had nine passes and an initial navigation timeout. The four Windows Prettier findings were reproduced as CRLF-only differences and passed canonical LF comparison. No thresholds changed. The source ZIP excludes local state, binaries, caches, ignored files, weights and the historical test-results archive. The demo requires the pinned model download and a disposable database.
+
+## 2026-12-28 - Native Windows submission verification
+
+The owner requested resuming the interrupted work, limiting changes to critical fixes and evidence, and committing locally without publication. Reviewed the prior results, Git diff and run artifacts. Used GPT-6 based Codex. Reasoning effort was unavailable.
+
+- eab9d00 covers native PostgreSQL startup and schedule validation. Three new assistant cases reproduced invented or conflicting schedule fields before the fix. The graph now asks for clarification. Two earlier runs each had seven failures with intermittent connection startup errors. The isolated rerun passed all 84 tests in 65.79 seconds including migrations, restricted roles, rollback, semantic retrieval and mocked generation. Coverage reached 94.58% lines and 81.20% branches. Ruff, mypy and Bandit passed.
+- 1db3bbc uses a prebuilt prototype for Playwright. After a navigation timeout, two tests exposed shorthand color parsing errors. Normalizing RGB preserved the contrast threshold. All ten desktop and mobile tests passed. The production build, typecheck, lint, Prettier and 28 Vitest tests passed in the extraction. Coverage reached 86.43% lines and 86% branches.
+- The native demo returned readiness 200. Connected Chromium used a new synthetic account with a signed token. Confirmed both the alert and activity at 21:00 after approval, note search, memory after reload, recall and removal, resource search, mobile personal mode and return to work. Refreshed four synthetic screenshots and docs/evidence/coverage.json. No external telemetry was enabled.
+- The public main ref remained f3ef90b. A redacted scan of its mirror found no leaks. No live provider, hosted CI, deployment, push or PR. See the [evidence pack](docs/evidence/README.md) for remaining limitations.

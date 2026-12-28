@@ -28,11 +28,11 @@ The preceding table preserves the incoming audit. This table supersedes its stat
 | --- | --- | --- | --- | --- |
 | R01 | Browser SDK auth, onboarding, preference preview and save, server JWT | Live registration, refresh and logout, privacy and deletion lifecycle | Auth.test, test_auth, test_postgres_profiles, sandbox | PARTIAL |
 | R02 | Current plan, reminder list, progress, notes and mode refresh after writes | Live account and large list pagination | sandbox.mjs and test_core_postgres | VERIFIED |
-| R03 | Groq model listing, LangGraph extraction, typed validation, clarification and UI confirmation | Live provider, multi-action parsing, durable dialogue and full tool tracing | test_assistant, test_chat | PARTIAL |
+| R03 | Groq model listing, LangGraph extraction, typed validation, explicit clock and reminder day checks, clarification and UI confirmation | Live provider, multi-action parsing, durable dialogue and full tool tracing | test_assistant, test_chat | PARTIAL |
 | R04 | Preview, confirm, repeat, cancel, snooze, dispatch, attempts, link and disconnect | Live webhook and delivery, full edit UI and wake-time clarification | test_core_postgres, test_telegram_delivery | PARTIAL |
 | R05 | Configurable habits, target, serving, log, undo and suppression | Habit-linked reminder controls and general log history UI | test_core_postgres, Sandbox.test | PARTIAL |
 | R06 | Note CRUD, summaries up to seven days, copy and semantic lookup | Previous-day source navigation and date-filtered semantic UI | test_search, test_core_postgres, browser | PARTIAL |
-| R07 | Approval, rejection, fixed events, bedtime, stale guard, reminder movement | Live model proposal and explicit injected rollback test, more complex conflicts | test_adaptive, test_decisions, sandbox | PARTIAL |
+| R07 | Approval, rejection, fixed events, bedtime, stale guard, injected rollback, reminder movement | Live model proposal and more complex conflicts | test_adaptive, test_decisions, sandbox | PARTIAL |
 | R08 | Clock-out, preference suggestion, resume, suppression | Live delivery remains outside the local test | test_core_postgres and personal.png | VERIFIED |
 | R09 | Original design preview | Connected goals and milestones | Growth.test | PARTIAL |
 | R10 | Original design preview | Connected weekly aggregation | Review component | PARTIAL |

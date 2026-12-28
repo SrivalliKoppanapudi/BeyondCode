@@ -1,10 +1,10 @@
 {
   "backend": {
     "totals": {
-      "num_statements": 2296,
-      "covered_lines": 2169,
-      "num_branches": 532,
-      "covered_branches": 430
+      "num_statements": 2326,
+      "covered_lines": 2200,
+      "num_branches": 548,
+      "covered_branches": 445
     },
     "files": {
       "app/__init__.py": {
@@ -116,10 +116,10 @@
         "covered_branches": 8
       },
       "app/db/session.py": {
-        "num_statements": 43,
-        "covered_lines": 39,
-        "num_branches": 4,
-        "covered_branches": 3
+        "num_statements": 50,
+        "covered_lines": 47,
+        "num_branches": 8,
+        "covered_branches": 6
       },
       "app/main.py": {
         "num_statements": 62,
@@ -140,10 +140,10 @@
         "covered_branches": 27
       },
       "app/modules/assistant.py": {
-        "num_statements": 56,
-        "covered_lines": 54,
-        "num_branches": 10,
-        "covered_branches": 9
+        "num_statements": 77,
+        "covered_lines": 75,
+        "num_branches": 22,
+        "covered_branches": 21
       },
       "app/modules/delivery.py": {
         "num_statements": 43,
@@ -152,8 +152,8 @@
         "covered_branches": 12
       },
       "app/modules/embeddings.py": {
-        "num_statements": 57,
-        "covered_lines": 50,
+        "num_statements": 59,
+        "covered_lines": 52,
         "num_branches": 12,
         "covered_branches": 8
       },
@@ -247,27 +247,27 @@
     "totals": {
       "lines": {
         "total": 612,
-        "covered": 526,
+        "covered": 529,
         "skipped": 0,
-        "pct": 85.94
+        "pct": 86.43
       },
       "statements": {
         "total": 631,
-        "covered": 539,
+        "covered": 542,
         "skipped": 0,
-        "pct": 85.41
+        "pct": 85.89
       },
       "functions": {
         "total": 272,
-        "covered": 231,
+        "covered": 232,
         "skipped": 0,
-        "pct": 84.92
+        "pct": 85.29
       },
       "branches": {
         "total": 500,
-        "covered": 427,
+        "covered": 430,
         "skipped": 0,
-        "pct": 85.4
+        "pct": 86
       },
       "branchesTrue": {
         "total": 0,
@@ -306,27 +306,27 @@
       "src/Auth.tsx": {
         "lines": {
           "total": 28,
-          "covered": 25,
+          "covered": 28,
           "skipped": 0,
-          "pct": 89.28
+          "pct": 100
         },
         "functions": {
           "total": 6,
-          "covered": 5,
+          "covered": 6,
           "skipped": 0,
-          "pct": 83.33
+          "pct": 100
         },
         "statements": {
           "total": 31,
-          "covered": 27,
+          "covered": 30,
           "skipped": 0,
-          "pct": 87.09
+          "pct": 96.77
         },
         "branches": {
           "total": 22,
-          "covered": 13,
+          "covered": 16,
           "skipped": 0,
-          "pct": 59.09
+          "pct": 72.72
         }
       },
       "src/Connected.tsx": {

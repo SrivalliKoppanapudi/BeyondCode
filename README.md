@@ -4,7 +4,7 @@ Build your career. Live your life.
 
 BeyondCode is a proactive companion for software professionals, built for the GeeksforGeeks × OpenAI Build with Codex hackathon. Its differentiator is Adaptive Life Orchestration: propose changes to a daily plan as circumstances change, protect fixed commitments and personal time, and apply changes only with user approval.
 
-The planned responsive web app combines professional work mode with a calm personal mode, durable reminders, habits and factual work journaling. Mandatory MVP retrieval uses PostgreSQL + pgvector for semantic journal search, explicit persistent AI memory and curated free resources. Solo-developer scope: 20 days, 1–2 hours per day, zero budget. Existing functionality is preserved; expanded P0 is high risk within 20–40h. Notification delivery is best effort; free-hosting worker and embedding feasibility remain unresolved.
+The responsive web app combines professional work mode with a calm personal mode, durable reminders, habits and factual work journaling. Mandatory MVP retrieval uses PostgreSQL + pgvector for semantic journal search, explicit persistent AI memory and curated free resources. Solo-developer scope: 20 days, 1–2 hours per day, zero budget. Existing functionality is preserved; expanded P0 is high risk within 20–40h. Notification delivery is best effort; free-hosting worker and embedding feasibility remain unresolved.
 
 ## Try the database-backed demo
 
@@ -27,26 +27,30 @@ flowchart LR
   Worker --> Telegram
 ```
 
-Use an isolated loopback PostgreSQL instance with pgvector and permission to create test roles and databases. Never point the fixture at a shared database. With Docker available, the following PowerShell commands use the CI image. The local verification used native PostgreSQL instead. Use Node 24, uv 0.14.0 and Python 3.14.11.
+### Native Windows x64
+
+Extract the source ZIP to a short writable path. Open PowerShell in the extracted BeyondCode folder. Use Node 24 with npm, Python 3.14.11 on PATH, uvx and curl.exe. Leave TEST_POSTGRES_URL unset. The first setup needs internet access for locked packages, the pinned MiniLM files and the checksum-verified pgserver archive. No Docker or provider account is needed.
 
 ```powershell
-$pw = [guid]::NewGuid().ToString("N")
-docker run --rm -d --name beyondcode-local -p 127.0.0.1:55573:5432 -e "POSTGRES_PASSWORD=$pw" pgvector/pgvector:0.8.2-pg17-bookworm@sha256:feb68f4f15446397d8cac7f4fe48fe4586de83160d1fc48b46283312d1a33966
-$env:TEST_POSTGRES_URL = "postgresql+psycopg://postgres:${pw}@127.0.0.1:55573/postgres"
-cd frontend
-npm ci
-npm run build
-cd ../backend
-uv sync --locked
-uv run --locked python -m scripts.model
-uv run --locked python -m pytest tests/local_demo.py -s -q
+Set-Location frontend
+npm.cmd ci
+npm.cmd run build
+Set-Location ..\backend
+uvx --from uv==0.14.0 uv sync --locked --no-managed-python
+.\.venv\Scripts\python.exe -m scripts.model
+powershell.exe -NoProfile -File scripts\native.ps1 -Validate
+powershell.exe -NoProfile -File scripts\native.ps1
 ```
 
-Open [the sandbox](http://127.0.0.1:8017) after startup. It migrates a new disposable database and serves the built UI with a temporary signed test identity. Use synthetic data only. Everyone on this machine can access the same demo identity. Reload and reopen after five minutes. No live bot or generation credentials are required. From another terminal in frontend, run `npx playwright install chromium` then `node scripts/sandbox.mjs` against a fresh sandbox. Stop with Ctrl+C, then `docker stop beyondcode-local` if using this container.
+Wait for Uvicorn before opening [the sandbox](http://127.0.0.1:8017). Select **Open sandbox**. Validation and demo startup each create a fresh loopback PostgreSQL cluster on port 55574 and apply Alembic migrations. Use `-Port 55575` if the database port is busy. Validation runs the backend suite and both coverage gates. The demo serves the built UI with a temporary signed identity shared by local users. Use synthetic data only. Reload and reopen after five minutes. Stop with Ctrl+C. Disposable data directories remain under backend/reports. Keep that directory private.
+
+To verify the connected journey, start a fresh demo. In a second PowerShell window in frontend run `npx.cmd playwright install chromium` then `node scripts/sandbox.mjs`. This populates the sandbox and writes synthetic screenshots. Run `npm.cmd run e2e` separately for the isolated UI prototype on port 5173.
 
 ## Connected deployment
 
 No verified public deployment. Follow [database setup](docs/DATABASE_SETUP.md) and [worker operations](docs/CORE_BACKEND.md). Supply the migration URL to Alembic only. From backend, run `uv run --locked alembic upgrade head`, install the model as above and start the API as documented below. Run `uv run --locked python -m app.worker` as a separate persistent process using the restricted worker role. Use verified TLS, exact HTTPS CORS origins, and the production web origin in Supabase Site URL and confirmation redirect settings. Configure frontend/.env.example values in an ignored .env.local before building. Only the publishable key belongs in the browser. Set the backend Groq key and an account-listed JSON chat model to enable consented messages. Disable third-party tracing until redaction and quotas are validated.
+
+For live configuration use the ignored files only. Copy frontend/.env.example to frontend/.env.local and set VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and VITE_API_URL to the project URL, publishable key and API origin. Rebuild. In backend/.env set BEYONDCODE_SUPABASE_URL to that same project URL, BEYONDCODE_DATABASE_URL to the restricted API connection and BEYONDCODE_ALLOWED_ORIGINS to a JSON array of web origins. Enable email authentication and asymmetric signing. Set BEYONDCODE_GROQ_API_KEY and BEYONDCODE_GROQ_MODEL on the API and explicitly enable AI consent. For Telegram follow the [worker and webhook steps](docs/CORE_BACKEND.md) with a separate bot token and worker database connection.
 
 The sandbox uses the connected controls with a synthetic session. A configured build uses Supabase email and password. Unconfigured development mode retains the earlier isolated design prototype. Career and weekly review remain prototype previews. Delivery requires a running worker. Search indexes up to eight current records per request. See [remaining gaps](docs/evidence/matrix.md).
 
