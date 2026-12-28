@@ -9,6 +9,9 @@ const files = [
   ...readdirSync(resolve(root, 'docs'))
     .filter((file) => file.endsWith('.md'))
     .map((file) => resolve(root, 'docs', file)),
+  ...readdirSync(resolve(root, 'docs/evidence'))
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => resolve(root, 'docs/evidence', file)),
 ];
 const failures = [];
 for (const file of files) {

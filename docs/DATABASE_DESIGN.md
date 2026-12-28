@@ -98,3 +98,11 @@ Search embeds query locally, then owner-filters active current-version sources w
 Source edits increment version and delete old chunks/cancel obsolete jobs in the same transaction as new job creation. Delete cascades source chunks/jobs immediately; undo completion does not accidentally create memories. Disabling indexing purges journal chunks and cancels private note jobs; memory disable excludes memory immediately, while forget/purge deletes memories/chunks/jobs. Re-enable requires consent and explicit reindex of existing notes, no silent historical backfill. Disable and purge paths invalidate affected pending actions/revisions or reject them at approval. Structured preferences are authoritative, memory is context only.
 
 Memory and journal content and their vectors are personal data, never telemetry. Account purge includes memories, chunks, jobs and any source-bearing pending action/proposal payloads. No durable query cache/history in P0. Original explicit memories persist until edit/forget/account deletion; source-linked indexes persist only while consent and source are valid. Public catalog is not deleted when a user deletes their account. External telemetry uses only sanitized aggregates, no additional personal telemetry table.
+
+## Core reminder migration
+
+Alembic revision `0002_core_permissions` activates owner-scoped writes for core data and restricts cross-owner dispatch to the separate worker role. It adds a private linking function that accepts verified webhook updates through the API role and stores only a processed-update key and expiry. Work note creation replays resolve the current owned row by ID, so the replay ledger stores no note text or duration. The runtime setup and delivery boundaries are in [core backend operations](CORE_BACKEND.md).
+
+## Local candidate migrations
+
+0003_adaptive and 0004_memory grant restricted access under existing ownership policies. 0005_index adds owner-only private chunk publication, invalidation triggers and two reviewed public resources with precomputed vectors. The API computes missing private embeddings during search. No background embedding queue runs in this version. Edits clear prior chunks and deletion cascades. Disabling retrieval removes derived memory vectors while retaining confirmed source records for inspection or deletion. Downgrading 0005 preserves public catalog rows.

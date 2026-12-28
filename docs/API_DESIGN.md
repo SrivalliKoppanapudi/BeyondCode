@@ -33,7 +33,7 @@ Input limits: assistant message 2000 chars; note 4000; title 200; interests 20 x
 | POST /onboarding | Required Profile fields, optional habits:[], explicit ai_consent:boolean; notification linking may be skipped | 201 {profile,plan:{id,version,items:[]}}; empty plan allowed, no invented commitments |
 | POST /settings/previews | {expected_version,changes:partial Profile} | {preview_id,expires_at,changes,affected_occurrences,conflicts}; durable validated action, no live mutation |
 | PATCH /me | {expected_version,preview_id,changes:partial Profile} | Profile; requires matching unexpired preview for schedule-affecting changes; returns 409 on stale input |
-| GET /today?date=YYYY-MM-DD | Optional date defaults to user's local today | {date,timezone,mode,plan:{id,version,items},habit_progress:[],work_notes:[],next_reminder:null or Occurrence,delivery_status:{channel_connected,worker_last_seen_at:null or timestamp,limitations:[]}} |
+| GET /today?date=YYYY-MM-DD | Optional date defaults to user's local today | {date,timezone,mode,plan:{id,version,items},habit_progress:[],work_notes:[],activity_summary,upcoming_reminders:[],next_reminder:null or Occurrence,delivery_status:{channel_connected,worker_last_seen_at:null or timestamp,limitations:[]}} |
 | POST /mode | {mode:"personal" or "work",expected_version} | {profile,suppressed_count,suggestion:null or {text,source:"preferences"}}; optional summary uses separate endpoint |
 | DELETE /me | {confirm:true} | 200 {status:"deletion_pending"}; repeat safe, disable delivery immediately, client signs out; cleanup retries on external Auth failure |
 
@@ -44,12 +44,14 @@ Today is a bounded projection, not a new source of truth. Worker health is opera
 | Endpoint | Request | Response |
 |--- | --- | ---|
 | GET /reminders | Cursor, active filter | Reminder list |
+| GET /reminders/{id} | None | Reminder |
 | POST /reminder-previews | {reminders:[ReminderInput],group_title:null or string} | {action_id,expires_at,reminders,resolved_occurrences,conflicts,requires_confirmation:true}; no live reminder writes |
 | POST /reminders | {action_id} | 201 {group_id:null or uuid,reminders:[],occurrences:[]}; confirms persisted preview atomically |
 | PATCH /reminders/{id} | {expected_version,changes:partial ReminderInput}; schedule changes first use /reminder-previews with reminder_id and expected_version | Reminder plus affected occurrence count; require preview action_id for schedule edits |
 | DELETE /reminders/{id}?expected_version=N | None | 204; cancels definition/future unsent occurrences, retains history |
 | GET /occurrences?from=timestamp&to=timestamp | Bounded seven-day window/cursor | Occurrence list |
-| POST /occurrences/{id}/actions | {action:"complete" or "dismiss" or "snooze",expected_version,snooze_until:null or timestamp} | {occurrence,progress:null or Progress}; snooze needs future time before expiry, preview resolved quiet-hour deferral |
+| POST /occurrences/{id}/snooze-preview | {expected_version,snooze_until:timestamp} | {due_at,requires_confirmation:true}; resolves quiet hours with no live writes |
+| POST /occurrences/{id}/actions | {action:"complete" or "dismiss" or "snooze",expected_version,snooze_until:null or timestamp,preview_due_at:null or timestamp} | {occurrence,progress:null or Progress}; confirm the resolved due time and use a future time before expiry |
 | GET /habits | Cursor | Habit list |
 | POST /habits | {title,kind,target_ml:null or integer,serving_ml:null or integer} | 201 Habit; no auto-reminders without explicit configured times |
 | PATCH /habits/{id} | {expected_version,title?,target_ml?,serving_ml?,active?} | {habit,progress,affected_occurrences}; pause=active:false |
@@ -66,10 +68,11 @@ Completing a generic-habit occurrence writes the daily completion log atomically
 | Endpoint | Request | Response |
 |--- | --- | ---|
 | GET /work-notes?from=date&to=date | Cursor | WorkNote list |
+| GET /work-notes/{id} | None | WorkNote |
 | POST /work-notes | {body,occurred_at,duration_minutes:null or integer} | 201 WorkNote |
 | PATCH /work-notes/{id} | {expected_version,body?,occurred_at?,duration_minutes?} | WorkNote |
 | DELETE /work-notes/{id}?expected_version=N | None | 204 |
-| POST /journal/summaries | {from:date,to:date,ai_consent:true} | {status:"generated" or "empty",text,source_note_ids:[],explicit_duration_minutes:null or integer}; max seven days, no source notes sent without saved disclosure/consent |
+| POST /journal/summaries | {from:date,to:date,ai_consent?:boolean} | {status:"generated" or "empty",text,source_note_ids:[],explicit_duration_minutes:null or integer}; max seven days, local recorded-only summary; external AI processing belongs to a later phase |
 | GET /plans/{date} | None | {id,local_date,timezone,version,items:[]} |
 | POST /plans/{date}/items | {expected_plan_version,item:PlanItem without id} | 201 {plan_version,item}; validate window/overlap, no inferred events |
 | PATCH /plan-items/{id} | {expected_plan_version,changes} | {plan_version,item}; past/completed guarded |
@@ -125,3 +128,11 @@ Foundation behavior: readiness returns `503 {"status":"not_ready"}` with `Cache-
 The database/authentication slice implements `GET /me`, `POST /onboarding`, `POST /settings/previews` and `PATCH /me`. New sessions have no implicit profile. An owned settings preview lasts ten minutes and is consumed on successful confirmation. While scheduler reconciliation is unavailable, previews report conflicts for schedule-affecting changes when active reminders or planned items exist, and confirmation fails without a partial write. [Supabase setup](DATABASE_SETUP.md) documents the roles, token configuration and launch sequence.
 
 Deletion consistency: DELETE /me disables dispatch/indexing/retrieval first and returns deletion_pending only after committed intent. Repeated deletion is safe; other normal application operations reject deleting accounts with 403 account_deleting. The server retains a minimal profile tombstone through personal-child purge and Auth cleanup, then Auth FK cascade removes it. Do not report completed cleanup while Auth deletion is still failing. Health/operations diagnostics never expose deletion state for other users. Contract/security/redaction tests are required by CODE_QUALITY.md and CICD.md before release.
+
+## December 27 local candidate contracts
+
+See [acceptance register](evidence/matrix.md) for deviations from the target specification. Paths below are relative to /api/v1. POST reminder-previews also accepts plan_item_id on a one-time reminder matching an owned planned activity, category and start. The confirmation transaction links the occurrence. POST plans/{day}/proposals takes busy_until and expected_plan_version. The decision endpoint takes approve or reject and the expected plan version.
+
+POST memories requires content and confirmed=true after a browser preview. PATCH memories/{id} adds expected_version. POST memories/purge accepts confirmed=true. GET memories and DELETE memories/{id} remain available when retrieval is disabled. POST journal/search, memories/search and resources/search take query and optional top_k up to 10. Results contain source_id, source_version, excerpt, similarity and applicable local_date or catalog fields. An incomplete batch returns 409 and requires an explicit new search.
+
+POST assistant/messages accepts message and optional clarification with explicit external-processing consent. Results select clarification, retrieval, plan, habit, journal, reminder or memory. The browser routes confirmed drafts to the relevant authenticated mutation endpoint. The server never treats generated content as a user decision.

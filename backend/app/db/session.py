@@ -5,6 +5,7 @@ from time import monotonic
 from uuid import UUID
 
 from sqlalchemy import create_engine, text
+from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.exc import TimeoutError as PoolTimeout
 from sqlalchemy.orm import Session, sessionmaker
@@ -31,11 +32,21 @@ READINESS = text("""
       )
       AND (SELECT relrowsecurity FROM pg_class WHERE oid = 'beyondcode.profiles'::regclass)
       AND has_table_privilege('beyondcode.profiles', 'SELECT')
+      AND has_table_privilege('beyondcode.reminder_occurrences', 'INSERT')
+      AND to_regprocedure('beyondcode.accept_telegram_start(integer,bytea,text,timestamptz)') IS NOT NULL
 """)
 
 
 class Database:
     def __init__(self, url: str, *, pool_size: int = 3) -> None:
+        # A native Windows PostgreSQL connection starts a new server process.
+        # Honor an explicit, bounded local handshake budget only on loopback.
+        target = make_url(url)
+        timeout = 3
+        if target.host in {"localhost", "127.0.0.1", "::1"}:
+            requested = target.query.get("connect_timeout")
+            if isinstance(requested, str) and requested.isdecimal():
+                timeout = min(15, max(1, int(requested)))
         self.engine = create_engine(
             url,
             pool_size=pool_size,
@@ -43,7 +54,7 @@ class Database:
             pool_timeout=3,
             pool_pre_ping=True,
             hide_parameters=True,
-            connect_args={"connect_timeout": 3},
+            connect_args={"connect_timeout": timeout},
         )
         self.sessions = sessionmaker(self.engine, expire_on_commit=False)
         self._probe_lock = Lock()

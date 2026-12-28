@@ -138,7 +138,12 @@ test('R02 appearance, responsive layout, and fixed sidebar', async ({
         ];
       });
       const luminance = (hex: string) => {
-        const components = hex.slice(1).match(/.{2}/g) ?? [];
+        // Vite compresses six-digit colors such as #ffffff to #fff.
+        expect(hex).toMatch(/^#(?:[\da-f]{3}|[\da-f]{6})$/i);
+        const rgb =
+          hex.length === 4 ? hex.slice(1).replace(/./g, '$&$&') : hex.slice(1);
+        const components = rgb.match(/.{2}/g) ?? [];
+        expect(components).toHaveLength(3);
         return components
           .map((part) => parseInt(part, 16) / 255)
           .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2))

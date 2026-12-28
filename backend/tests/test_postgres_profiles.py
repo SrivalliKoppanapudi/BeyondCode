@@ -16,6 +16,7 @@ from app.core.auth import SupabaseAuth
 from app.core.config import Settings
 from app.db.session import Database
 from app.main import create_app
+from app.modules.retrieval import rank
 from tests.http_client import open_client
 from tests.postgres import dsn
 
@@ -194,7 +195,7 @@ async def test_r01_onboarding_idempotency_settings_and_cross_user_denial(
             headers={**first, "Idempotency-Key": str(uuid4())},
             json=blocked_change,
         )
-        assert blocked.json()["conflicts"] == ["schedule_update_unavailable"]
+        assert blocked.status_code == 200 and blocked.json()["conflicts"] == []
         refused = await client.patch(
             "/api/v1/me",
             headers=first,
@@ -203,12 +204,12 @@ async def test_r01_onboarding_idempotency_settings_and_cross_user_denial(
                 "preview_id": blocked.json()["preview_id"],
             },
         )
-        assert refused.json()["error"]["code"] == "schedule_update_unavailable"
+        assert refused.status_code == 200 and refused.json()["preferences_version"] == 3
         missing_consent = await client.patch(
             "/api/v1/me",
             headers=first,
             json={
-                "expected_version": 2,
+                "expected_version": 3,
                 "changes": {"memory_retrieval_enabled": True},
             },
         )
@@ -217,7 +218,7 @@ async def test_r01_onboarding_idempotency_settings_and_cross_user_denial(
             "/api/v1/me",
             headers=first,
             json={
-                "expected_version": 2,
+                "expected_version": 3,
                 "changes": {"interests": ["Databases"], "indexing_consent": False},
             },
         )
@@ -284,6 +285,12 @@ def test_r01_r12_migrations_constraints_pool_context_and_rollback(
         """).fetchone() == (False, False, False)
     assert api_database.ready()
     assert api_database.ready()  # Cached capability check.
+    query = [1.0] + [0.0] * 383
+    assert rank(api_database, first, "note", query, "test-encoder")[0]["source_id"] == note
+    assert rank(api_database, second, "note", query, "test-encoder") == []
+    assert rank(api_database, first, "note", query, "different") == []
+    with pytest.raises(ValueError):
+        rank(api_database, first, "note", [1.0], "test-encoder")
     with api_database.transaction(first) as session:
         pid = session.scalar(text("SELECT pg_backend_pid()"))
         assert session.scalars(text("SELECT id FROM beyondcode.profiles")).all() == [first]
@@ -291,7 +298,7 @@ def test_r01_r12_migrations_constraints_pool_context_and_rollback(
             session.scalar(
                 text("""
             SELECT embedding OPERATOR(extensions.<=>) CAST(:embedding AS extensions.vector)
-            FROM beyondcode.retrieval_chunks
+            FROM beyondcode.retrieval_chunks WHERE scope='private'
         """),
                 {"embedding": vector},
             )
@@ -317,10 +324,27 @@ def test_r01_r12_migrations_constraints_pool_context_and_rollback(
     with api_database.transaction(second) as session:
         assert session.scalar(text("SELECT pg_backend_pid()")) == pid
         assert session.scalars(text("SELECT id FROM beyondcode.profiles")).all() == [second]
-        assert session.scalar(text("SELECT count(*) FROM beyondcode.retrieval_chunks")) == 0
+        assert (
+            session.scalar(
+                text("SELECT count(*) FROM beyondcode.retrieval_chunks WHERE scope='private'")
+            )
+            == 0
+        )
+        assert (
+            session.scalar(
+                text("SELECT count(*) FROM beyondcode.retrieval_chunks WHERE scope='public'")
+            )
+            >= 2
+        )
     with api_database.transaction(first) as session:
         assert session.scalar(text("SELECT interests FROM beyondcode.profiles")) == []
     with psycopg.connect(dsn(postgres[0])) as admin:
         admin.execute("UPDATE beyondcode.work_notes SET version=2 WHERE id=%s", (note,))
+    assert rank(api_database, first, "note", query, "test-encoder") == []
     with api_database.transaction(first) as session:
-        assert session.scalar(text("SELECT count(*) FROM beyondcode.retrieval_chunks")) == 0
+        assert (
+            session.scalar(
+                text("SELECT count(*) FROM beyondcode.retrieval_chunks WHERE scope='private'")
+            )
+            == 0
+        )

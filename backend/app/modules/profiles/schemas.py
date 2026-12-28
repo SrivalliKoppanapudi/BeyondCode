@@ -140,5 +140,5 @@ class SettingsPreview(BaseModel):
     preview_id: UUID
     expires_at: datetime
     changes: dict[str, object]
-    affected_occurrences: list[object] = Field(default_factory=list, max_length=0)
+    affected_occurrences: list[dict[str, object]] = Field(default_factory=list)
     conflicts: list[str]

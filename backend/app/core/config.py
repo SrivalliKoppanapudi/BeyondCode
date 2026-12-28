@@ -30,7 +30,14 @@ class Settings(BaseSettings):
     environment: Literal["development", "testing", "production"] = "development"
     allowed_origins: tuple[Origin, ...] = ()
     database_url: SecretStr | None = None
+    groq_api_key: SecretStr | None = None
+    groq_model: str | None = None
     supabase_url: Origin | None = None
+    worker_database_url: SecretStr | None = None
+    telegram_bot_token: SecretStr | None = None
+    telegram_bot_username: str | None = None
+    telegram_webhook_secret: SecretStr | None = None
+    telegram_app_url: Origin | None = None
 
     @model_validator(mode="after")
     def require_https_in_production(self) -> Self:
@@ -40,9 +47,27 @@ class Settings(BaseSettings):
             raise ValueError("Production CORS origins must use HTTPS.")
         if self.supabase_url and not self.supabase_url.startswith("https://"):
             raise ValueError("Supabase Auth must use HTTPS.")
-        if self.database_url is not None:
+        if self.telegram_app_url and not self.telegram_app_url.startswith("https://"):
+            raise ValueError("Telegram app origin must use HTTPS.")
+        if self.telegram_bot_username and not re.fullmatch(
+            r"[A-Za-z0-9_]{5,32}", self.telegram_bot_username
+        ):
+            raise ValueError("Invalid Telegram bot username.")
+        if self.telegram_bot_token and not re.fullmatch(
+            r"[0-9]{1,16}:[A-Za-z0-9_-]{20,80}",
+            self.telegram_bot_token.get_secret_value(),
+        ):
+            raise ValueError("Invalid Telegram bot token.")
+        if self.telegram_webhook_secret and not re.fullmatch(
+            r"[A-Za-z0-9_-]{24,256}",
+            self.telegram_webhook_secret.get_secret_value(),
+        ):
+            raise ValueError("Invalid Telegram webhook secret.")
+        for connection in (self.database_url, self.worker_database_url):
+            if connection is None:
+                continue
             try:
-                url = make_url(self.database_url.get_secret_value())
+                url = make_url(connection.get_secret_value())
             except ArgumentError:
                 raise ValueError("Use a valid PostgreSQL connection URL.") from None
             if url.drivername != "postgresql+psycopg":

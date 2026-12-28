@@ -1,0 +1,545 @@
+# BeyondCode — Final Implementation, Deployment and Hackathon Submission
+
+Act as the senior full-stack engineer, AI engineer, QA engineer and release engineer responsible for completing and shipping BeyondCode.
+
+We have an imminent hackathon submission deadline. Prioritize a complete, working, verified product over educational explanations, unnecessary planning and architectural experimentation.
+
+This is an existing project. Do not restart it, replace the architecture or build a different application.
+
+## 1. Project objective
+
+BeyondCode is an AI-powered developer life assistant.
+
+Tagline: Build your career. Live your life.
+
+The application helps developers manage their professional responsibilities, hydration, habits, reminders, work journals, personal time and career development.
+
+Our unique selling proposition is Adaptive Life Orchestration: when unexpected events disrupt a user's schedule, the assistant understands the situation, identifies conflicts and proposes a revised daily plan that respects the user's preferences, fixed commitments and protected personal time. Changes are applied only after explicit user approval.
+
+The application must be genuinely functional, not a frontend prototype with hardcoded responses.
+
+## 2. Source of truth and anti-hallucination rules
+
+Before modifying anything:
+
+- Read AGENTS.md and all applicable nested agent instructions.
+- Read the existing PRD, USER_FLOWS.md, PROJECT_GUIDE.md, ARCHITECTURE.md, DATABASE_DESIGN.md, ERD, API_DESIGN.md, DATABASE_SETUP.md, UI design, testing, CI/CD and observability documentation, using their actual repository paths.
+- Read CODEX_LOG.md.
+- Inspect the actual frontend and backend source code.
+- Inspect database migrations, dependency manifests, lockfiles, environment examples and GitHub Actions workflows.
+- Inspect Git status, current branch, commit history and configured remotes.
+- Preserve all existing user changes.
+
+The approved requirements and actual repository are the source of truth. This prompt supplements them.
+
+Do not assume a feature is implemented because documentation or a previous agent response claims it is complete.
+
+Create a requirement traceability matrix containing:
+- Requirement ID.
+- Expected behavior.
+- Existing implementation.
+- Missing implementation.
+- Relevant tests.
+- Verification status.
+
+Classify every requirement as VERIFIED, IMPLEMENTED BUT UNVERIFIED, PARTIAL, MISSING or BLOCKED.
+
+Do not invent file paths, APIs, database columns, test results, coverage percentages, deployment URLs, model names, credentials, GitHub Actions results or historical evidence.
+
+Inspect installed dependency versions and use official documentation when uncertain about APIs.
+
+Every completion claim must be supported by actual code inspection or execution evidence.
+
+Do not stop after creating the plan. Immediately implement the missing functionality.
+
+## 3. Existing project context
+
+The project is expected to contain:
+
+- React, TypeScript, Vite, Tailwind and the existing frontend component system.
+- FastAPI backend.
+- Python and uv dependency management.
+- PostgreSQL and pgvector.
+- SQLAlchemy and Alembic.
+- Supabase Auth.
+- Versioned REST APIs.
+- Typed settings, health checks, structured logging and error handling.
+- GitHub Actions frontend and backend CI.
+- Independent 80% line and branch coverage requirements.
+- Database schema, authentication and onboarding implementation.
+
+These are expectations, not verified facts. Inspect the repository to determine the actual current state.
+
+Preserve existing working functionality and dependencies. Do not upgrade dependencies or change Python versions without a demonstrated compatibility or security reason.
+
+## 4. Complete all mandatory product requirements
+
+Implement all missing P0 requirements from the approved PRD.
+
+### R01 — Authentication, onboarding and preferences
+
+- Integrate real Supabase authentication with the frontend.
+- Implement registration, login, logout, session restoration and protected routes.
+- Connect onboarding to backend APIs.
+- Collect and persist timezone, work schedule, bedtime, interests, habits, hydration preferences and notification preferences.
+- Support editing preferences.
+- Maintain secure user isolation.
+
+### R02 — Today dashboard
+
+- Display the actual user's daily schedule.
+- Show upcoming reminders, hydration progress, habits and work/personal mode.
+- Display real backend data instead of mock data.
+- Provide loading, empty, error and success states.
+- Ensure dashboard updates after user actions.
+
+### R03 — AI assistant
+
+Implement the approved LangChain/LangGraph architecture using an available free-tier LLM provider such as Groq.
+
+- Understand natural-language requests.
+- Select and invoke typed, allowlisted tools.
+- Ask clarifying questions when required information is missing.
+- Retrieve relevant user preferences and context.
+- Create reminders, record habits, log hydration, manage work notes and propose schedule changes through existing business services.
+- Maintain appropriate conversation context.
+- Confirm successful actions only after backend operations succeed.
+- Handle invalid model outputs, provider failures, rate limits and timeouts.
+- Do not let the LLM directly execute SQL, shell commands or arbitrary code.
+
+Use actual supported provider models verified through configuration, official documentation or the provider's model listing. Do not invent model identifiers.
+
+### R04 — Reminders and notifications
+
+- One-time and recurring reminders.
+- Create, update, cancel, complete, dismiss and snooze.
+- Timezone-aware scheduling.
+- Persistent database-backed reminder occurrences.
+- Quiet hours.
+- Restart recovery, bounded retries and safe concurrent claims.
+- Telegram account linking and notification delivery.
+- Delivery-attempt history.
+- Preview and confirmation where required.
+
+Support natural-language requests such as:
+- Remind me to soak almonds at 10 PM.
+- Remind me to eat them tomorrow after waking up.
+- Remind me to complete my office task at 3 PM.
+
+Clarify ambiguous dates, times and recurrence instead of inventing them.
+
+### R05 — Hydration and habits
+
+- User-configured hydration targets and serving sizes.
+- Log water intake and undo incorrect entries.
+- Calculate remaining intake and progress.
+- Support almonds, seeds, workouts and configurable habits.
+- Stop hydration reminders when the user's configured target is reached.
+- Respect quiet hours and personal preferences.
+
+Do not invent medical recommendations, force a hydration target or compress hydration intervals to compensate for missed intake.
+
+### R06 — Work journal and timesheets
+
+- Record work activities through the assistant and normal UI.
+- Create, retrieve, edit and delete work notes.
+- Generate factual daily and weekly summaries.
+- Generate copyable timesheet content from recorded activities.
+- Never fabricate activities, work hours or accomplishments.
+- Support semantic retrieval of relevant past work notes.
+
+### R07 — Adaptive Life Orchestration
+
+This is the primary differentiator and must receive special attention.
+
+Implement an end-to-end workflow:
+
+1. User reports an unexpected event, such as urgent office work until 9 PM.
+2. Retrieve the current schedule, preferences, remaining activities and fixed commitments.
+3. Identify conflicts.
+4. Generate a feasible revised schedule.
+5. Validate the proposal through deterministic backend rules.
+6. Display the original and proposed schedules.
+7. Explain why activities are moved, retained or skipped.
+8. Ask for explicit approval.
+9. Apply approved changes atomically.
+10. Reconcile future reminder occurrences.
+11. Preserve completed activities and historical records.
+12. Reject stale or conflicting proposals safely.
+
+Protect sleep, fixed commitments and personal boundaries.
+
+If no feasible schedule exists, explain the conflict rather than inventing an impossible schedule.
+
+The LLM proposes changes; deterministic services validate and apply them.
+
+### R08 — Clock-out and personal mode
+
+- Support manual clock-out and resume.
+- Suppress optional work notifications during personal mode.
+- Suggest appropriate personal activities based on saved interests.
+- Respect user preferences and protected personal time.
+
+### R12–R15 — Mandatory pgvector and AI memory functionality
+
+Do not treat creating a vector column as completing RAG.
+
+Implement:
+- Actual embedding generation using the approved local embedding approach.
+- Compatibility with the existing vector dimension and embedding model.
+- Persistent vector storage.
+- Semantic journal search.
+- Explicit, persistent AI memory.
+- Retrieval of relevant user-specific context across sessions.
+- Curated resource retrieval.
+- Owner-scoped similarity search with authorization applied before top-k retrieval.
+- Source versioning and embedding model metadata.
+- Invalidation of outdated embeddings after source updates or deletion.
+- Integration of retrieved context into the AI assistant.
+- Meaningful retrieval tests using representative data.
+
+Persistent memory must not be treated as permission to perform future actions.
+
+Verify that user isolation is enforced at every retrieval boundary.
+
+## 5. Complete approved P1 features after mandatory flows work
+
+Career development:
+- Create and track a career goal.
+- Generate milestones and learning tasks.
+- Recommend curated free learning resources.
+- Integrate learning activities into the daily plan.
+- Track progress.
+
+Weekly review:
+- Summarize recorded habits, work activities, career progress and schedule changes.
+- Distinguish missing data from zero activity.
+- Generate practical suggestions based on actual user information.
+
+Demo experience:
+- Provide an isolated, clearly labeled demonstration experience with synthetic data.
+- Prevent demo users from accessing real user information.
+- Prevent demo mode from sending real notifications.
+
+Implement these according to the existing PRD and prioritize them after mandatory functionality.
+
+Do not introduce MCP, multi-agent architecture, Redis, microservices, native applications or other deferred features merely to increase perceived complexity.
+
+## 6. Complete frontend-backend integration
+
+Inspect every existing frontend screen and component.
+
+Replace production mock data and simulated actions with real backend integration.
+
+Preserve the existing visual design and responsive layout.
+
+Ensure:
+- Authentication and onboarding work.
+- All primary navigation destinations work.
+- Dashboard data is real.
+- Assistant communicates with the backend.
+- Reminders and habits can be managed.
+- Hydration logging updates the dashboard.
+- Work journal and timesheet functionality work.
+- Adaptive planning supports preview, approval and rejection.
+- Career and weekly review screens work if implemented.
+- Settings persist.
+- Light, dark and system themes remain functional.
+- Mobile layouts remain usable.
+- API failures produce clear user-facing errors.
+- Duplicate submissions are prevented where appropriate.
+
+Use typed API contracts and existing state-management patterns.
+
+Do not expose server credentials, privileged Supabase keys, LLM API keys or Telegram tokens in the frontend.
+
+Do not hide missing functionality behind fake success messages.
+
+## 7. AI observability and engineering quality
+
+Implement or complete the approved observability approach.
+
+- Structured backend logging.
+- Request correlation IDs.
+- LangGraph execution tracing through LangSmith where free-tier configuration is available.
+- Error monitoring through the approved approach.
+- Health and readiness endpoints.
+- Safe notification delivery logs.
+
+Telemetry must be optional and must not break core functionality.
+
+Do not send raw journal content, memory, embeddings, credentials, authorization headers or sensitive personal information to telemetry systems.
+
+Use environment-based configuration and respect free-tier limits.
+
+## 8. Testing and security
+
+Run the existing frontend and backend quality checks and extend them for newly implemented functionality.
+
+Include:
+- Frontend unit and integration tests.
+- Backend unit and integration tests.
+- Real PostgreSQL and pgvector integration tests.
+- Authentication and authorization tests.
+- Cross-user data isolation tests.
+- Reminder recurrence and timezone tests.
+- Worker restart, duplicate delivery and retry tests.
+- Hydration target and undo tests.
+- AI tool validation and failure tests.
+- Semantic retrieval and memory isolation tests.
+- Adaptive planning approval, rejection, stale-version and rollback tests.
+- End-to-end Playwright tests covering the main user journey.
+- Dependency vulnerability checks.
+- Secret scanning.
+- Linting, formatting and type checking.
+- Production frontend build.
+
+Preserve independent minimum 80% line and branch coverage requirements for frontend and backend.
+
+Do not reduce coverage thresholds, disable tests, suppress genuine failures or introduce meaningless tests to satisfy coverage.
+
+Mock external providers in automated tests where appropriate, but distinguish mocked verification from actual live integration testing.
+
+Run the real application and manually or programmatically smoke-test critical user journeys.
+
+## 9. Deployment and runnable release
+
+The submission requires a live URL or runnable release. Prefer a verified live deployment.
+
+Use the existing approved architecture and free services:
+- GitHub for source control.
+- Supabase for PostgreSQL, pgvector and authentication.
+- Vercel or another verified free hosting option for the frontend.
+- A verified free hosting option for FastAPI and the reminder worker.
+- Groq or another approved free-tier LLM provider.
+- Telegram for notification delivery.
+
+Inspect current hosting capabilities, resource limits, pricing, worker support and deployment requirements before choosing a platform.
+
+Do not assume a free tier supports continuous background processing or sufficient memory for the embedding model.
+
+Do not purchase credits, activate paid trials, add payment methods or create paid infrastructure.
+
+Complete deployment configuration:
+- Production environment variables.
+- Database migrations.
+- Restricted database role.
+- SSL verification.
+- Production CORS.
+- Authentication redirect URLs.
+- Frontend API configuration.
+- Backend startup configuration.
+- Reminder worker startup and recovery.
+- Secure Telegram integration.
+- Health checks.
+- Deployment documentation.
+
+If live credentials, account login or user interaction are required, provide one consolidated checklist of exact actions I need to perform. Continue all independent implementation work while waiting.
+
+Never invent credentials or deployment URLs.
+
+Verify the deployed application using actual HTTP requests and an end-to-end smoke test.
+
+If free hosting cannot reliably support the complete application before the deadline, create and verify a reproducible runnable release instead. Include Docker or another suitable documented setup, database initialization, environment examples, startup commands and demo instructions.
+
+Do not claim continuous reminder delivery if the hosting environment sleeps or the worker is unavailable.
+
+## 10. GitHub and release management
+
+Use the existing BeyondCode Git repository and configured personal GitHub remote.
+
+- Verify the remote destination before pushing.
+- Preserve existing commit history.
+- Do not rewrite history or force-push.
+- Do not commit credentials, environment secrets, private data, local virtual environments or generated caches.
+- Create meaningful commits grouped by logical implementation milestones.
+- Preserve existing branch protection.
+- Run CI and fix genuine failures.
+- Prepare the final pull request or release.
+
+I authorize normal local implementation, dependency installation, tests, documentation updates and meaningful local commits for this project.
+
+Ask for approval before pushing changes, merging protected branches, publishing releases, creating external resources or performing irreversible operations.
+
+Verify that the final public repository contains AGENTS.md and the required documentation.
+
+## 11. Hackathon judging criteria
+
+Optimize the delivery and evidence for these exact criteria:
+
+- Lifecycle Coverage and Depth: 30 marks.
+- Codex Capability Use and Fit: 25 marks.
+- Model and Reasoning-Effort Discipline: 20 marks.
+- Working Result and Engineering Craft: 15 marks.
+- Problem Worth Solving and Originality: 10 marks.
+
+### Lifecycle coverage
+
+Demonstrate actual work across requirements, architecture, UI design, implementation, testing, debugging, security, deployment and release.
+
+Preserve historical project evidence rather than replacing it with a retrospective fabricated narrative.
+
+### Codex capability use
+
+Use available Codex capabilities where they genuinely help:
+- Repository exploration.
+- AGENTS.md instructions.
+- Multi-file implementation.
+- Terminal execution.
+- Test generation and execution.
+- Debugging and code review.
+- Git workflow.
+- Browser-based application verification, if available.
+- Deployment preparation.
+
+Record actual capabilities used and their purpose.
+
+Do not claim a capability was used unless it was actually used.
+
+### Model and reasoning-effort discipline
+
+Use the selected model efficiently.
+
+Prefer medium reasoning for routine implementation and higher reasoning for difficult architecture, concurrency, AI orchestration, security and deployment problems.
+
+If you cannot change your own model or reasoning level, state that clearly and identify appropriate points for the user to switch manually.
+
+Do not invent model names or historical reasoning settings.
+
+Record actual model and effort metadata where available. Mark unavailable historical metadata as unknown or awaiting user confirmation.
+
+Distinguish Codex development models from the LLM used inside the BeyondCode application.
+
+## 12. Create the Codex Evidence Pack
+
+Create a submission-ready evidence directory using an appropriate existing documentation location or docs/evidence/.
+
+Include:
+
+1. Project overview and problem statement.
+2. Requirements traceability matrix.
+3. Architecture and important technical decisions.
+4. Development lifecycle and stage-wise implementation evidence.
+5. Actual Codex capabilities used.
+6. Model and reasoning-effort usage table with rationale and available evidence.
+7. Relevant prompts, including this final implementation prompt.
+8. Actual test results and coverage reports.
+9. CI workflow and hosted run evidence where available.
+10. Important debugging examples and fixes.
+11. Security verification evidence.
+12. Deployment or runnable-release verification.
+13. Screenshots of actual application workflows where available.
+14. Known limitations and remaining work.
+15. Final submission links and instructions.
+
+Reuse existing CODEX_LOG.md, Git commits, genuine session records, available screenshots and actual command outputs.
+
+Do not fabricate screenshots, historical conversations, timestamps, test logs, model usage or successful deployments.
+
+Redact secrets and private information before including evidence.
+
+## 13. Final README and demonstration
+
+Ensure the public README contains:
+- Problem statement.
+- BeyondCode's unique value proposition.
+- Main features.
+- Architecture diagram.
+- Technology stack.
+- Local setup.
+- Environment configuration.
+- Database migration instructions.
+- Running frontend, backend and worker.
+- Testing instructions.
+- Deployment instructions.
+- Live URL if verified.
+- Runnable release instructions.
+- Codex Evidence Pack link.
+- Known limitations.
+
+Prepare a concise 90-second demo script emphasizing:
+
+1. Authentication and onboarding.
+2. AI assistant creating a reminder.
+3. Hydration or habit tracking.
+4. Work journal and semantic memory retrieval.
+5. Unexpected work event disrupting the schedule.
+6. Adaptive plan preview and approval.
+7. Updated dashboard and reminders.
+8. Career or personal mode functionality.
+
+Prioritize demonstrating actual working functionality over listing technologies.
+
+## 14. Execution order and deadline management
+
+Execute continuously in this order:
+
+Stage A: Repository audit and requirement gap analysis.
+
+Stage B: Complete missing core backend functionality.
+
+Stage C: Implement LangGraph, tools, embeddings, RAG, persistent memory and adaptive orchestration.
+
+Stage D: Complete frontend integration and primary user journeys.
+
+Stage E: Run tests, fix defects and verify security.
+
+Stage F: Deploy and smoke-test, or produce a verified runnable release if deployment is blocked.
+
+Stage G: Finalize README, evidence pack, demo script and submission artifacts.
+
+Stage H: Final repository review and release readiness verification.
+
+Maintain a progress tracker in CODEX_LOG.md or a suitable existing project tracking file.
+
+Record completed work, pending work, actual verification results and blockers after each stage so another Codex session can resume without repeating work.
+
+Do not wait for approval between ordinary implementation tasks.
+
+If time becomes limited:
+- Prioritize a runnable end-to-end product.
+- Prioritize Adaptive Life Orchestration and mandatory AI memory functionality.
+- Prioritize real integration over additional visual polish.
+- Defer nonessential P1 enhancements before sacrificing mandatory functionality.
+- Reserve time for submission artifacts and verification.
+
+Do not silently remove requirements or declare incomplete features complete.
+
+## 15. Final acceptance criteria
+
+The project is ready only when the following have been verified or explicitly identified as incomplete:
+
+- Public repository with meaningful commit history and AGENTS.md.
+- Real frontend-backend integration.
+- Authentication and persistent database operations.
+- Working AI assistant with actual tool execution.
+- Working pgvector semantic retrieval and persistent memory.
+- Working adaptive scheduling with explicit approval.
+- Core reminder, hydration, habit and journal workflows.
+- Existing quality and coverage gates.
+- Verified live deployment or reproducible runnable release.
+- Complete Codex Evidence Pack.
+- Submission-ready README and demo script.
+- No exposed credentials or fabricated evidence.
+
+## 16. Final response format
+
+Do not provide educational explanations or lengthy architecture tutorials.
+
+Return:
+
+1. Overall completion status.
+2. Requirement-by-requirement implementation and verification status.
+3. Files created and modified.
+4. Actual test, coverage, CI and security results.
+5. Actual deployment status and verified URLs.
+6. Git branch, commit and PR status.
+7. Codex Evidence Pack location.
+8. Runnable release instructions.
+9. Exact remaining manual actions required from me.
+10. Known limitations and unresolved blockers.
+11. Final submission checklist.
+
+Never report success for work that was not actually performed.
+
+Begin immediately by inspecting the repository, then proceed through implementation and delivery. Do not stop after presenting a plan.

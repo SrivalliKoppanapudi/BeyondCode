@@ -22,7 +22,9 @@ from app.modules.profiles.schemas import (
     Profile,
     SettingsPreview,
     UpdateRequest,
+    parse_time,
 )
+from app.modules.scheduling import reconcile_owner
 
 SCHEDULE_FIELDS = {
     "timezone",
@@ -75,6 +77,9 @@ def preference_values(
     now: datetime,
 ) -> dict[str, object]:
     changes = dict(values)
+    for field in ("work_start", "work_end", "bedtime", "wake_time", "quiet_start", "quiet_end"):
+        if (value := changes.get(field)) is not None:
+            changes[field] = parse_time(value)
     for field, timestamp in CONSENT_FIELDS.items():
         if field in changes:
             changes[timestamp] = (existing.get(timestamp) or now) if changes.pop(field) else None
@@ -231,8 +236,15 @@ class ProfileService:
                     extra="ignore",
                 )
             )
-            requires_schedule = bool(SCHEDULE_FIELDS.intersection(changes))
-            blocked = requires_schedule and repository.has_schedule(session, owner)
+            affected: list[dict[str, object]] = []
+            if SCHEDULE_FIELDS.intersection(changes):
+                reconcile_owner(
+                    session,
+                    owner,
+                    dict(current) | preference_values(changes, dict(current), now),
+                    now,
+                    preview=affected,
+                )
             preview_id = session.scalar(
                 insert(assistant_actions)
                 .values(
@@ -250,7 +262,8 @@ class ProfileService:
                     "preview_id": preview_id,
                     "expires_at": now + timedelta(minutes=10),
                     "changes": body.changes.model_dump(mode="json", exclude_unset=True),
-                    "conflicts": ["schedule_update_unavailable"] if blocked else [],
+                    "conflicts": [],
+                    "affected_occurrences": affected,
                 }
             )
             record_response(session, owner, "settings_preview", key, fingerprint, now, 200, result)
@@ -278,12 +291,6 @@ class ProfileService:
                     != body.changes.model_dump(mode="json", exclude_unset=True)
                 ):
                     raise ApplicationError(409, "stale_preview", "Refresh and preview again.")
-                if schedule and repository.has_schedule(session, owner):
-                    raise ApplicationError(
-                        409,
-                        "schedule_update_unavailable",
-                        "Existing schedule entries prevent this preference change.",
-                    )
                 session.execute(
                     update(assistant_actions)
                     .where(
@@ -318,4 +325,6 @@ class ProfileService:
                 .mappings()
                 .one()
             )
+            if schedule:
+                reconcile_owner(session, owner, row, now)
             return Profile.model_validate(row)

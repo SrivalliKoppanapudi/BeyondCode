@@ -64,7 +64,7 @@ Read official Render free-hosting and Supabase RLS documentation through web sea
 
 Validation: source documents read, repository inventory/status inspected, documentation checked for required sections, consistency and whitespace errors. No application tests run because no application exists. No implementation approval received. Next recommended task after approval: validate zero-cost hosting/Auth/database/worker feasibility, then implement a minimal authenticated, user-isolated onboarding/Today vertical slice with migrations and focused isolation tests.
 
-## 2026-12-10 — Appearance and dashboard refinement
+## 2026-12-10 â€” Appearance and dashboard refinement
 
 - Request: review the existing frontend and screenshots, add independent persistent appearance options, improve dashboard access and mobile density, preserve planner approval, and verify accessibility and responsive behavior.
 - Changes: frontend appearance tokens and controls, shared Growth preview state, Today assistant draft and career summary, responsive styling, appearance unit and Playwright coverage; UI_DESIGN.md records the approved appearance behavior.
@@ -78,7 +78,7 @@ Request: configure frontend CI, security scans, browser artifacts, Dependabot an
 
 Verification: `npm ci --offline --no-audit` succeeded from the local cache; the first ordinary install was interrupted after a long wait. Formatting, ESLint, TypeScript, production build, `npm audit --audit-level=low` (zero reported vulnerabilities), documentation validation and `git diff --check` passed. Vitest coverage passed 20 tests, 95.36% lines and 93.86% branches after elevated retry; the sandboxed attempt could not spawn workers (EPERM). Playwright passed all six desktop/mobile tests. Gitleaks, pre-commit and actionlint were unavailable locally, so hooks and scanner execution remain unverified. GitHub execution, artifact upload, full-history scan, Dependabot operation, free allowance and branch protection remain unverified. Next: review changes, install local hook tools, then push an approved branch and inspect the first GitHub run.
 
-## 2026-12-14 — Investigate first GitHub Actions Playwright failures
+## 2026-12-14 â€” Investigate first GitHub Actions Playwright failures
 
 - Request: inspect the supplied CI browser artifact, identify both causes before making fixes, rerun quality checks, and preserve accessibility and coverage gates.
 - Evidence: extracted `playwright-results.zip` into `ci-artifacts-inspection/`. The desktop R15 test reported document overflow at 320px on Assistant; the desktop R01/R02/R05/R07/R08 journey reported overflow at 320px on Planner after switching to Personal. Screenshots and error contexts show the affected states. The archive has traces but no separate Actions job log or recorded DOM width measurements.
@@ -87,7 +87,7 @@ Verification: `npm ci --offline --no-audit` succeeded from the local cache; the 
 - Next: reproduce on Ubuntu or collect DOM geometry at the failure in CI; inspect elements extending beyond the viewport and computed fonts, then write a regression test and implement the confirmed fix before repeating all gates.
 - Follow-up: workflow/dependabot/pre-commit formatting check passed. The approved outside-sandbox coverage rerun started, but had not completed at the time of this entry.
 
-## 2026-12-15 — CI overflow diagnostics
+## 2026-12-15 â€” CI overflow diagnostics
 
 - Request: capture actionable Ubuntu overflow evidence without changing the application, assertions or coverage gates; ignore downloaded/generated artifacts.
 - Changes: added a reusable Playwright helper for the 320px route checks (including Assistant) and personal-mode Planner journey. On failure it logs and attaches JSON with viewport/document widths, out-of-bounds element paths, classes, rectangles, computed typography/flex/grid/overflow styles and parent details, then preserves the original assertion. Diagnostic errors are reported without replacing the assertion failure. The JSON contains no text content or attribute values other than class names; use synthetic data only. Added a synthetic R15 regression and CI debugging guidance. Added a root ignore for the extracted archive; frontend report, test result and coverage directories were already ignored.
@@ -140,3 +140,37 @@ Verified on disposable loopback PostgreSQL 16.2 with pgvector 0.6.2. Windows app
 Unchanged frontend regression checks passed: ESLint, TypeScript, 20 Vitest tests (95.36% lines and 93.86% branches), 10 Playwright journeys, production build and npm audit. CI now uses PostgreSQL 17 with a digest-pinned pgvector 0.8.2 image. Existing coverage thresholds and aggregate gate are unchanged. The hosted CI configuration and live Supabase project still need operational verification; no live database or account credentials were used. See docs/DATABASE_SETUP.md for role, certificate, token and migration setup. No commit or push was made.
 
 Final validation also passed Gitleaks on all 12 local commits and the current source tree, actionlint on the formatted workflow, frontend and CI Prettier checks on canonical LF contents, Markdown validation, pre-commit configuration validation, uv lock freshness, dependency consistency and git diff --check. The disposable PostgreSQL server was stopped after the final passing rerun. The frontend has no Git diff.
+
+## 2026-12-25 - Core business APIs and reminder worker
+
+Implemented R02, R04, R05, R06 and R08 in the backend. The new core routes expose the Today projection, manual plan editing, reminders and occurrence decisions, habit and hydration logging, recorded-only journal summaries, and clock-out/resume. Core services share owner-scoped transactions, version checks and idempotency with the existing profile module. Profile preference confirmation now reconciles future reminder occurrences. Journal creation stores only an owned note ID in the replay ledger so deleting a note removes its readable content.
+
+Added Alembic revision `0002_core_permissions` for core write grants, the restricted dispatch role and the atomic Telegram linking function. The worker uses durable occurrences, skip-locked claims, lease recovery, bounded retries, persisted outcomes and heartbeat. A one-use Telegram link can be disconnected through the authenticated API. Delivery policy checks quiet hours, current generation, expiry, owner notification mode and habit targets before sending. Configured recurrence zones are retained on profile time zone edits. The seven-day rolling horizon, gap-forward DST rule, earlier fold and expiry defaults are documented in `docs/CORE_BACKEND.md`. Worker and API event fields are documented in `docs/OBSERVABILITY.md`.
+
+Final backend verification on Windows CPython 3.14.11 and disposable PostgreSQL 16.2 with pgvector 0.6.2: 64 passed. Independent application coverage was 95.73% lines (1770/1849) and 83.25% branches (343/412). Tested migration, role and pool isolation, concurrent worker claims, expired leases, replay, quiet hours and DST, hydration undo, linked plan movements, Telegram webhook linking and mocked delivery failure/recovery. Early integration runs caught a restricted grant interaction during token insertion and daily schedule wall-time serialization. Kept the numeric UTC session offset because the native test server lacks its named UTC zone. Ruff, strict mypy, Bandit, pre-commit validation, pinned uv lock and environment checks, actionlint, Markdown validation, and Git whitespace checks passed. pip-audit and npm audit found no known vulnerabilities. Redacted Gitleaks history and current-source scans found no leaks.
+
+Frontend regression: lint, TypeScript, build, 20 Vitest tests and all 10 Playwright checks passed. Frontend coverage was 95.36% lines and 93.86% branches. Windows Prettier checks were verified using canonical LF source. No frontend, CI, dependency or AI changes. No commit, push, deployment or live external notification. Live Supabase, the Telegram webhook and always-on free worker hosting still need operational verification.
+
+## 2026-12-27 submission integration
+
+Requested final implementation, release verification and evidence. The attachment is preserved in docs/evidence/submission-request.txt. Explicit follow-up approval covered AI, frontend integration and dependencies after automated review initially rejected the install.
+
+- Stage A inspected project docs, sources, branch and incoming uncommitted core work. See docs/evidence/matrix.md.
+- Stage B kept the incoming worker, Telegram, activity APIs and revision 0002. Added owned linked-alert creation and atomic schedule decisions with version checks.
+- Stage C added 0003â€“0005, memory management, CPU MiniLM, local pgvector ranking and LangGraph with a Groq adapter. The three focused real retrieval and graph tests passed. No live model calls.
+- Stage D integrated the browser, Supabase SDK and isolated database sandbox. The first connected Chromium journey passed using a signed test identity. Captured synthetic screenshots.
+- Stage E recorded runs and limitations in docs/evidence. The first expanded frontend run passed 24 tests but missed branch coverage. Added assistant confirmation, registration and failed-load cases without changing thresholds. Removed a credential-like value and stray connection fields in the incoming environment example. The project identifier was absent from the searched Git history. Rotate if genuine. A redacted scanner subsequently flagged the public tokenizer checksum, verified against the downloaded artifact and named explicitly.
+- Stages Fâ€“H use a local runnable candidate and evidence pack. No live infrastructure, push, merge, publication or paid service. Pending hosted gates and incomplete behaviors are in the register. Request events use existing redacted route templates. No raw LangSmith or Sentry export is enabled.
+
+Final integration checks included a successful connected browser run with temporary identity, linked reminder, approved revision, local journal search, memory recall and forgetting, resource retrieval and mobile clock-out. The full backend run returned 72 passed with 94.47% lines and 80.83% branches. The expanded frontend run returned 27 passed with 85.94% lines and 85.40% branches. See docs/evidence/coverage.json for per-file counts. A prototype rerun timed out on initial page navigation. The local milestone commit request was blocked by automated approval review pending explicit approval of incoming work. No remote action.
+
+The owner subsequently approved staging and local commits including incoming work. Release remains on hold. A subsequent backend run showed failures while Playwright was running. The prototype suite had nine passes and an initial navigation timeout. The four Windows Prettier findings were reproduced as CRLF-only differences and passed canonical LF comparison. No thresholds changed. The source ZIP excludes local state, binaries, caches, ignored files, weights and the historical test-results archive. The demo requires the pinned model download and a disposable database.
+
+## 2026-12-28 - Native Windows submission verification
+
+The owner requested resuming the interrupted work, limiting changes to critical fixes and evidence, and committing locally without publication. Reviewed the prior results, Git diff and run artifacts. Used GPT-6 based Codex. Reasoning effort was unavailable.
+
+- eab9d00 covers native PostgreSQL startup and schedule validation. Three new assistant cases reproduced invented or conflicting schedule fields before the fix. The graph now asks for clarification. Two earlier runs each had seven failures with intermittent connection startup errors. The isolated rerun passed all 84 tests in 65.79 seconds including migrations, restricted roles, rollback, semantic retrieval and mocked generation. Coverage reached 94.58% lines and 81.20% branches. Ruff, mypy and Bandit passed.
+- 1db3bbc uses a prebuilt prototype for Playwright. After a navigation timeout, two tests exposed shorthand color parsing errors. Normalizing RGB preserved the contrast threshold. All ten desktop and mobile tests passed. The production build, typecheck, lint, Prettier and 28 Vitest tests passed in the extraction. Coverage reached 86.43% lines and 86% branches.
+- The native demo returned readiness 200. Connected Chromium used a new synthetic account with a signed token. Confirmed both the alert and activity at 21:00 after approval, note search, memory after reload, recall and removal, resource search, mobile personal mode and return to work. Refreshed four synthetic screenshots and docs/evidence/coverage.json. No external telemetry was enabled.
+- The public main ref remained f3ef90b. A redacted scan of its mirror found no leaks. No live provider, hosted CI, deployment, push or PR. See the [evidence pack](docs/evidence/README.md) for remaining limitations.
