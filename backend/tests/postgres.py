@@ -28,7 +28,7 @@ def postgres() -> Iterator[tuple[URL, URL]]:
     if url.host not in {"127.0.0.1", "localhost", "::1"}:
         pytest.fail("Integration tests require a disposable loopback PostgreSQL instance.")
     name = f"beyondcode_test_{uuid4().hex}"
-    database = url.set(database=name)
+    database = url.set(database=name).update_query_dict({"connect_timeout": "15"})
     api_password = "local-integration-fixture-only"
     api = database.set(username="beyondcode_api", password=api_password)
     with psycopg.connect(dsn(url), autocommit=True) as admin:

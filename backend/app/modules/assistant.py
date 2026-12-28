@@ -1,5 +1,6 @@
 """One bounded intent graph. No provider calls inside an owner transaction."""
 
+import re
 from collections.abc import Callable
 from datetime import datetime
 from typing import Annotated, Literal, TypedDict
@@ -37,8 +38,34 @@ class Choice(Input):
 
 
 class State(TypedDict, total=False):
+    message: str
     raw: str
     choice: Choice
+
+
+def schedule_matches(message: str, choice: Choice) -> bool:
+    text = message.lower()
+    times = re.findall(
+        r"\b(\d{1,2})(?::(\d{2}))?\s*([ap]\.?m\.?(?!\w))|\b(\d{1,2}):(\d{2})\b", text
+    )
+    if len(times) != 1:
+        return False
+    hour, minute, suffix, h24, m24 = times[0]
+    if suffix:
+        if not 1 <= int(hour) <= 12:
+            return False
+        hours = int(hour) % 12 + (12 if suffix.startswith("p") else 0)
+    else:
+        hours = int(h24)
+    if choice.clock != f"{hours:02}:{int(minute or m24 or '0'):02}":
+        return False
+    days = re.findall(r"\b(today|tomorrow|yesterday|tonight)\b", text)
+    if choice.tool == "plan":
+        return days in ([], ["today"])
+    repeats = re.findall(r"\b(once|one-time|daily|every day|weekly|monthly)\b", text)
+    return days == [choice.day] and repeats in (
+        [["once"], ["one-time"]] if choice.repeat == "once" else [["daily"], ["every day"]]
+    )
 
 
 def validate(state: State) -> State:
@@ -52,6 +79,8 @@ def validate(state: State) -> State:
     ):
         choice = Choice(tool="clarify")
     if choice.tool == "plan" and (not choice.clock or choice.day != "today"):
+        choice = Choice(tool="clarify")
+    if choice.tool in {"reminder", "plan"} and not schedule_matches(state["message"], choice):
         choice = Choice(tool="clarify")
     return {"choice": choice}
 
@@ -71,7 +100,7 @@ def interpret(message: str, now: datetime, provider: Callable[[str], str]) -> Ch
             graph.add_edge(START, "extract")
             graph.add_edge("extract", "validate")
             graph.add_edge("validate", END)
-            return Choice.model_validate(graph.compile().invoke({"raw": ""})["choice"])
+            return Choice.model_validate(graph.compile().invoke({"message": message})["choice"])
         except ApplicationError:
             raise
         except Exception:
