@@ -2,7 +2,7 @@
 
 **Build your career. Live your life.** Overtime often makes a previously sensible evening plan impossible. BeyondCode keeps recorded work separate from suggestions and asks for approval before shifting activities or linked alerts.
 
-Start with the [runnable setup](../../README.md), [walkthrough](demo.md), [requirement register](matrix.md), [original submission prompt](submission-request.txt) and [session log](../../CODEX_LOG.md).
+Start with the [runnable setup](../../README.md), [walkthrough](demo.md), [requirement register](matrix.md), [original submission prompt](submission-request.txt), [session log](../../CODEX_LOG.md), and the [hackathon submission pack](submission/README.md).
 
 ## Judging guide
 
