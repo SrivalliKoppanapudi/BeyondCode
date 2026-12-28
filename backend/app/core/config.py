@@ -25,6 +25,7 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         frozen=True,
         hide_input_in_errors=True,
+        extra="ignore",
     )
 
     environment: Literal["development", "testing", "production"] = "development"
