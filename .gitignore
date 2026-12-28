@@ -10,3 +10,4 @@ __pycache__/
 /backend/.ruff_cache/
 /backend/reports/
 .vercel/
+/backend/.env
