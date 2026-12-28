@@ -1,0 +1,102 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: Full validated main commit
+        required: true
+        type: string
+      target:
+        description: Deploy API first, then web after verifying readiness
+        type: choice
+        options: [api, web]
+        required: true
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && github.repository == 'SrivalliKoppanapudi/BeyondCode'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 25
+    steps:
+      - name: Verify current main and successful push CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.sha }}
+        run: |
+          set -euo pipefail
+          test "$REQUESTED" = "$GITHUB_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" = "$GITHUB_SHA"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" |
+            jq -e --arg sha "$GITHUB_SHA" '.workflow_runs[0] | .head_sha == $sha and .status == "completed" and .conclusion == "success"' >/dev/null
+      - name: Deploy the exact revision and wait for the provider
+        env:
+          TARGET: ${{ inputs.target }}
+          REPO_ID: ${{ github.repository_id }}
+          API_ORIGIN: ${{ vars.API_ORIGIN }}
+          WEB_ORIGIN: ${{ vars.WEB_ORIGIN }}
+          RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+          VERCEL_PROJECT: ${{ vars.VERCEL_PROJECT }}
+          VERCEL_TEAM_ID: ${{ vars.VERCEL_TEAM_ID }}
+          TOKEN: ${{ inputs.target == 'api' && secrets.RENDER_API_KEY || '' }}
+          WEB_TOKEN: ${{ inputs.target == 'web' && secrets.VERCEL_TOKEN || '' }}
+        run: |
+          node --input-type=module <<'JS'
+          import { setTimeout as delay } from 'node:timers/promises';
+          const e = process.env;
+          const api = e.TARGET === 'api';
+          const token = api ? e.TOKEN : e.WEB_TOKEN;
+          if (!token || !['api','web'].includes(e.TARGET)) throw Error('Missing target or deployment token');
+          for (const origin of [e.API_ORIGIN, e.WEB_ORIGIN]) {
+            if (new URL(origin).origin !== origin || !origin.startsWith('https://')) throw Error('Invalid HTTPS origin');
+          }
+          async function request(url, body) {
+            const r = await fetch(url, {
+              method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(30000),
+              headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+              body: body && JSON.stringify(body)
+            });
+            if (!r.ok) throw Error('Provider HTTP ' + r.status);
+            return r.json();
+          }
+          async function ready() {
+            const r = await fetch(e.API_ORIGIN + '/api/v1/health/ready', {
+              headers: { Origin: e.WEB_ORIGIN }, redirect: 'error', signal: AbortSignal.timeout(120000)
+            });
+            if (!r.ok || (await r.json()).status !== 'ready' ||
+                r.headers.get('access-control-allow-origin') !== e.WEB_ORIGIN) throw Error('Readiness or CORS failed');
+          }
+          const sha = e.GITHUB_SHA;
+          const render = 'https://api.render.com/v1/services/' + encodeURIComponent(e.RENDER_SERVICE_ID) + '/deploys';
+          const team = '?teamId=' + encodeURIComponent(e.VERCEL_TEAM_ID);
+          if (!api) await ready();
+          const deployment = api
+            ? await request(render, {commitId: sha})
+            : await request('https://api.vercel.com/v13/deployments' + team, {
+                name: e.VERCEL_PROJECT, project: e.VERCEL_PROJECT, target: 'production',
+                gitSource: { type: 'github', repoId: e.REPO_ID, ref: 'main', sha }
+              });
+          if (!deployment.id) throw Error('Missing deployment ID');
+          const id = encodeURIComponent(deployment.id);
+          for (let n = 0; n < 100; n++) {
+            await delay(10000);
+            const result = await request(api ? render + '/' + id : 'https://api.vercel.com/v13/deployments/' + id + team);
+            const status = api ? result.status : result.readyState;
+            if (['build_failed','update_failed','pre_deploy_failed','canceled','deactivated','ERROR','CANCELED'].includes(status)) throw Error(status);
+            if (status !== (api ? 'live' : 'READY')) continue;
+            if ((api ? result.commit?.id : result.meta?.githubCommitSha) !== sha) throw Error('Provider revision mismatch');
+            await ready();
+            if (!api) {
+              const home = await fetch(e.WEB_ORIGIN, {redirect:'error',signal:AbortSignal.timeout(30000)});
+              if (!home.ok || !(await home.text()).includes('id="root"')) throw Error('Web smoke failed');
+            }
+            console.log('Provider revision and HTTP checks passed', sha, api ? e.API_ORIGIN : e.WEB_ORIGIN);
+            process.exit(0);
+          }
+          throw Error('Deployment status timeout. Inspect provider before retrying.');
+          JS

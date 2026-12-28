@@ -27,7 +27,7 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run format:check
-      - run: npx prettier --check ../.github/workflows/ci.yml ../.github/dependabot.yml ../.pre-commit-config.yaml
+      - run: npx prettier --check ../.github/workflows/ci.yml ../.github/workflows/release.yml ../render.yaml ../.github/dependabot.yml ../.pre-commit-config.yaml
       - run: npm run docs:check
       - run: npm run lint
       - run: npm run typecheck
