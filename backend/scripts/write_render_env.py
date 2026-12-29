@@ -10,9 +10,13 @@ from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 ROOT = Path(__file__).resolve().parents[1]
 
 
+RENDER_CA = "/opt/render/project/src/backend/certs/prod-ca-2021.crt"
+
+
 def main() -> None:
     out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "reports" / "render-env.json"
     cors = sys.argv[2] if len(sys.argv) > 2 else "https://PLACEHOLDER.vercel.app"
+    cert = RENDER_CA if len(sys.argv) > 3 and sys.argv[3] == "--render" else "certs/prod-ca-2021.crt"
     vals: dict[str, str] = {}
     for line in (ROOT / ".env").read_text().splitlines():
         if "=" in line and not line.startswith("#"):
@@ -20,7 +24,7 @@ def main() -> None:
             vals[key] = value
     parsed = urlparse(vals["BEYONDCODE_DATABASE_URL"])
     query = parse_qs(parsed.query)
-    query["sslrootcert"] = ["certs/prod-ca-2021.crt"]
+    query["sslrootcert"] = [cert]
     database_url = urlunparse(
         (
             parsed.scheme,

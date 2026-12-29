@@ -42,7 +42,7 @@ class Database:
         # A native Windows PostgreSQL connection starts a new server process.
         # Honor an explicit, bounded local handshake budget only on loopback.
         target = make_url(url)
-        timeout = 3
+        timeout = 15 if target.host not in {"localhost", "127.0.0.1", "::1"} else 3
         if target.host in {"localhost", "127.0.0.1", "::1"}:
             requested = target.query.get("connect_timeout")
             if isinstance(requested, str) and requested.isdecimal():
@@ -83,7 +83,7 @@ class Database:
                 return previous
             try:
                 with self.engine.begin() as connection:
-                    connection.execute(text("SET LOCAL statement_timeout = '1500ms'"))
+                    connection.execute(text("SET LOCAL statement_timeout = '5000ms'"))
                     available = bool(connection.scalar(API_ROLE) and connection.scalar(READINESS))
             except SQLAlchemyError:
                 available = False

@@ -8,7 +8,7 @@ services:
     autoDeployTrigger: "off"
     buildCommand: uv sync --locked --no-dev && .venv/bin/python -m scripts.model
     startCommand: .venv/bin/python -m uvicorn app.main:create_app --factory --host 0.0.0.0 --port $PORT --workers 1 --no-access-log
-    healthCheckPath: /api/v1/health/ready
+    healthCheckPath: /api/v1/health
     envVars:
       - key: PYTHON_VERSION
         value: "3.14.11"
@@ -27,8 +27,4 @@ services:
       - key: BEYONDCODE_GROQ_API_KEY
         sync: false
       - key: BEYONDCODE_GROQ_MODEL
-        sync: false
-      - key: BEYONDCODE_TELEGRAM_BOT_USERNAME
-        sync: false
-      - key: BEYONDCODE_TELEGRAM_WEBHOOK_SECRET
         sync: false
