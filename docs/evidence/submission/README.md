@@ -6,11 +6,11 @@
 
 | Surface | URL | Verification (2026-12-28 IST) |
 | --- | --- | --- |
-| **API (Render)** | https://beyondcode-api.onrender.com | Blueprint deploy completed on Render (`beyondcode-api`); internal health probes logged `http_request_finished` every 5s. Automated `curl` from the release machine timed out after 180s with 0 bytes (cold start / routing not confirmed externally). |
+| **API (Render)** | https://beyondcode-api.onrender.com | **Live** deploy `249575d` (2026-12-29): `GET /api/v1/health` → `{"status":"ok"}`. `GET /api/v1/health/ready` returned `not_ready` until Supabase TLS path was corrected on Render (see [DEPLOYMENT.md](DEPLOYMENT.md)). |
 | **Web (Vercel)** | _Not deployed yet_ | Vercel import blocked on **GitHub SMS 2FA** during `vercel.com/new`. Target production hostname planned: `https://beyondcode-hackathon.vercel.app` (CORS already configured on API for this origin). |
 
 Repository: [SrivalliKoppanapudi/BeyondCode](https://github.com/SrivalliKoppanapudi/BeyondCode)  
-Release branch with deployment config: `feature/cloud-deployment` (commit `46981581527bdf3b02ccf6a6d90da6f353fa0cf5` and successors). `main` is branch-protected (PR + `ci-required`).
+Release branch: `feature/cloud-deployment` at **`249575dc…`** (live API). `main` remains branch-protected (PR + `ci-required`).
 
 ## Technology stack
 

@@ -25,9 +25,9 @@ Workflow: [.github/workflows/ci.yml](../../../.github/workflows/ci.yml).
 
 | Check | URL | Result | Date |
 | --- | --- | --- | --- |
-| Health | `https://beyondcode-api.onrender.com/api/v1/health` | **Timeout** (180s, 0 bytes) from release environment | 2026-12-28 |
-| Readiness | `https://beyondcode-api.onrender.com/api/v1/health/ready` | Browser showed Render “Application loading” interstitial; not confirmed JSON | 2026-12-28 |
-| Render internal probes | Render dashboard logs | Repeated `http_request_finished` ~5s interval after deploy | 2026-12-28 |
+| Health | `https://beyondcode-api.onrender.com/api/v1/health` | **200** `{"status":"ok"}` after deploy `249575d` | 2026-12-29 |
+| Readiness | `https://beyondcode-api.onrender.com/api/v1/health/ready` | **503** `not_ready` before Render `DATABASE_URL` CA path fix; re-test after env reload | 2026-12-29 |
+| Deploy gate | Render dashboard | First deploy **failed** (15m): `/health/ready` health check timeout; fixed by liveness path + commit `249575d` | 2026-12-28–29 |
 
 Re-test after cold start: first request on free tier may take 30–90s.
 
